@@ -25,12 +25,7 @@ public final class MorpheConstants
      */
     public static void detect(String sourceDir, String packageName)
     {
-        if (packageName != null && !packageName.equals("com.zing.zalo"))
-        {
-            patchedByMorphe = true;
-            return;
-        }
-
+        // Detect from the APK itself so cloned packages are handled the same way.
         patchedByMorphe = false;
         if (sourceDir == null || sourceDir.isEmpty())
             return;

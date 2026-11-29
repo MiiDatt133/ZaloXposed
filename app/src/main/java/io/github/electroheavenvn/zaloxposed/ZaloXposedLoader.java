@@ -215,8 +215,6 @@ public class ZaloXposedLoader extends XposedModule
     @Override
     public void onModuleLoaded(ModuleLoadedParam param)
     {
-        if (!param.getProcessName().startsWith("com.zing.zalo"))
-            return;
         log(Log.INFO, MorpheConstants.getModuleName(), "Loaded");
         Logger.Init(this);
     }
@@ -225,8 +223,6 @@ public class ZaloXposedLoader extends XposedModule
     @Override
     public void onPackageReady(PackageReadyParam param)
     {
-        if (!param.getPackageName().startsWith("com.zing.zalo"))
-            return;
         long startTime = System.currentTimeMillis();
         Logger.i("Loading ZaloXposed");
         MorpheConstants.detect(param.getApplicationInfo().sourceDir, param.getPackageName());

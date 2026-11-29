@@ -354,12 +354,12 @@ public class AmoledThemeHook extends BaseHook
         if (root == null || root.findViewWithTag(TOGGLE_TAG) != null)
             return;
         Resources res = root.getResources();
-        int anchorId = res.getIdentifier("itemChangeFont", "id", "com.zing.zalo");
+        Context context = root.getContext();
+        int anchorId = res.getIdentifier("itemChangeFont", "id", context.getPackageName());
         View anchor = anchorId == 0 ? null : root.findViewById(anchorId);
         if (anchor == null || !(anchor.getParent() instanceof ViewGroup parent))
             return;
-        Context context = root.getContext();
-        int layoutId = res.getIdentifier("setting_theme_v2_view", "layout", "com.zing.zalo");
+        int layoutId = res.getIdentifier("setting_theme_v2_view", "layout", context.getPackageName());
         if (layoutId == 0)
             return;
         LinearLayout temp = new LinearLayout(context);

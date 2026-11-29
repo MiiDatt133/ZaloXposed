@@ -17,7 +17,6 @@ import io.github.electroheavenvn.zaloxposed.utilities.Logger;
  */
 public class ZcloudBannerHook extends BaseHook
 {
-    private static final String TARGET_PACKAGE = "com.zing.zalo";
     private static final String MESSAGES_LIST_LAYOUT = "messageslist";
     private static final String BANNER_CONTAINER_ID = "fixed_banner_container";
 
@@ -79,10 +78,11 @@ public class ZcloudBannerHook extends BaseHook
                 return;
             try
             {
+                String packageName = root.getContext().getPackageName();
                 messagesListId = root.getResources().getIdentifier(
-                    MESSAGES_LIST_LAYOUT, "layout", TARGET_PACKAGE);
+                    MESSAGES_LIST_LAYOUT, "layout", packageName);
                 bannerContainerId = root.getResources().getIdentifier(
-                    BANNER_CONTAINER_ID, "id", TARGET_PACKAGE);
+                    BANNER_CONTAINER_ID, "id", packageName);
             }
             catch (Throwable ignored) { }
             idsResolved = messagesListId != 0 && bannerContainerId != 0;

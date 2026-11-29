@@ -83,10 +83,10 @@ public final class BottomSheetListSelectionHelper
         final int wrapContent = LinearLayout.LayoutParams.WRAP_CONTENT;
         Constructor<?> constructor = sheetClass.getConstructor(Context.class);
         ViewGroup sheet = (ViewGroup)constructor.newInstance(activity);
-        int layoutId = activity.getResources().getIdentifier("bottom_sheet_layout", "layout", "com.zing.zalo");
+        int layoutId = activity.getResources().getIdentifier("bottom_sheet_layout", "layout", activity.getPackageName());
         if (layoutId != 0)
             LayoutInflater.from(activity).inflate(layoutId, sheet, true);
-        int containerId = activity.getResources().getIdentifier("bottom_sheet_container", "id", "com.zing.zalo");
+        int containerId = activity.getResources().getIdentifier("bottom_sheet_container", "id", activity.getPackageName());
         container = containerId != 0 ? sheet.findViewById(containerId) : null;
         if (container == null)
         {
