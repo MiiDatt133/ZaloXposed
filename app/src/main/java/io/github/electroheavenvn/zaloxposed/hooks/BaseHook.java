@@ -21,6 +21,7 @@ public abstract class BaseHook
 {
     private static final HashMap<Executable, ArrayList<Object>> hooks = new HashMap<>();
     private static XposedModule sModule;
+    private static AssetManager moduleAssets;
     // Legacy hooks from the upstream diff use this protected field directly.
     protected XposedModule module;
     protected DexKitBridge bridge;
@@ -34,8 +35,12 @@ public abstract class BaseHook
         this.bridge = bridge;
         this.classLoader = param.getClassLoader();
         this.assetManager = assetManager;
+        moduleAssets = assetManager;
         this.module = sModule;
     }
+
+    /** AssetManager with the module APK added, for reading bundled assets. */
+    public static AssetManager getModuleAssets() { return moduleAssets; }
 
     // New hooks override hook(); legacy hooks override installHooks(). Bridge both.
     public void installHooks() throws Throwable

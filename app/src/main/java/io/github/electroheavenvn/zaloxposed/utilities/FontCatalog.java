@@ -1,6 +1,7 @@
 package io.github.electroheavenvn.zaloxposed.utilities;
 
 import android.content.Context;
+import android.content.res.AssetManager;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -11,6 +12,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
+import io.github.electroheavenvn.zaloxposed.hooks.BaseHook;
 import io.github.electroheavenvn.zaloxposed.settingsmenu.ListSelectionSettingFeature;
 
 /**
@@ -53,21 +55,27 @@ public final class FontCatalog
             return catalog;
         try
         {
-            InputStream input = context.getAssets().open("font.json");
+            AssetManager assets = BaseHook.getModuleAssets();
+            InputStream input = assets != null
+                ? assets.open("font.json")
+                : context.getAssets().open("font.json");
             ByteArrayOutputStream output = new ByteArrayOutputStream();
             byte[] buffer = new byte[4096];
             int count;
             while ((count = input.read(buffer)) != -1)
                 output.write(buffer, 0, count);
             input.close();
-            catalog = new JSONObject(new String(output.toByteArray(), StandardCharsets.UTF_8));
+            JSONObject parsed = new JSONObject(new String(output.toByteArray(), StandardCharsets.UTF_8));
+            if (parsed.optJSONArray("fonts") == null && parsed.optJSONObject("emoji") == null)
+                return parsed; // keep retrying; module assets may not be ready yet
+            catalog = parsed;
+            return catalog;
         }
         catch (Throwable t)
         {
             Logger.e("Cannot read font catalogue: " + t.getMessage());
-            catalog = new JSONObject();
+            return new JSONObject();
         }
-        return catalog;
     }
 
     public static String baseUrl(Context context)
@@ -97,7 +105,7 @@ public final class FontCatalog
 
     public static synchronized List<Entry> fonts(Context context)
     {
-        if (fonts != null)
+        if (fonts != null && !fonts.isEmpty())
             return fonts;
         List<Entry> result = new ArrayList<>();
         JSONArray array = catalog(context).optJSONArray("fonts");
@@ -110,8 +118,9 @@ public final class FontCatalog
                     result.add(entry);
             }
         }
-        fonts = result;
-        return fonts;
+        if (!result.isEmpty())
+            fonts = result;
+        return result;
     }
 
     public static List<ListSelectionSettingFeature.Selection> fontSelections(Context context)
