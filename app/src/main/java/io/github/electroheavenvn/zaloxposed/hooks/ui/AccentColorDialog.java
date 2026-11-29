@@ -1,13 +1,15 @@
 package io.github.electroheavenvn.zaloxposed.hooks.ui;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.Context;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.text.Editable;
 import android.text.InputType;
+import android.text.TextWatcher;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -31,6 +33,7 @@ import io.github.electroheavenvn.zaloxposed.utilities.Utils;
 public final class AccentColorDialog
 {
     private final Activity activity;
+    private final boolean dark;
     private final int textColor;
     private final int secondary;
     private final int accent;
@@ -41,11 +44,14 @@ public final class AccentColorDialog
     private AccentColorDialog(Activity activity)
     {
         this.activity = activity;
-        this.textColor = resolve(android.R.attr.textColorPrimary, 0xFF111111);
-        this.secondary = resolve(android.R.attr.textColorSecondary, 0xFF757575);
+        // Neutral palette: system surface/text attrs are tinted by Monet (purple cast),
+        // so only use them to detect light/dark and pick our own colors.
+        this.dark = isDarkSurface();
+        this.textColor = dark ? 0xFFF4F4F6 : 0xFF1B1B1F;
+        this.secondary = dark ? 0xFF9C9CA5 : 0xFF6E6E76;
+        this.background = dark ? 0xFF1E1E22 : 0xFFFFFFFF;
+        this.card = dark ? 0xFF2A2A30 : 0xFFF2F2F5;
         this.accent = ThemeColors.getAccent(activity);
-        this.background = resolve(android.R.attr.colorBackgroundFloating, 0xFFFFFFFF);
-        this.card = withAlpha(textColor, 0x0A);
     }
 
     public static void show(Context context)
@@ -218,10 +224,9 @@ public final class AccentColorDialog
             {
                 TextView check = new TextView(activity);
                 check.setText("✓");
-                check.setTextColor(Color.WHITE);
+                check.setTextColor(isLight(color) ? 0xFF111111 : Color.WHITE);
                 check.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
                 check.setGravity(Gravity.CENTER);
-                check.setShadowLayer(dp(2), 0, 0, 0x99000000);
                 swatch.addView(check, new FrameLayout.LayoutParams(
                     dp(40), dp(40), Gravity.CENTER));
             }
@@ -251,36 +256,119 @@ public final class AccentColorDialog
 
     private void askCustom()
     {
+        boolean english = Utils.IsEnglish();
+        LinearLayout box = new LinearLayout(activity);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(20), dp(20), dp(20), dp(12));
+        box.setBackground(rounded(background, dp(24), withAlpha(textColor, 0x12)));
+
+        TextView title = new TextView(activity);
+        title.setText(english ? "Custom hex color" : "Màu hex tuỳ chỉnh");
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        title.setTextColor(textColor);
+        box.addView(title);
+
+        LinearLayout row = new LinearLayout(activity);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        rowParams.setMargins(0, dp(16), 0, dp(8));
+        box.addView(row, rowParams);
+
+        final ImageView swatch = new ImageView(activity);
+        row.addView(swatch, new LinearLayout.LayoutParams(dp(40), dp(40)));
+
         final EditText input = new EditText(activity);
         input.setSingleLine(true);
-        input.setInputType(InputType.TYPE_CLASS_TEXT);
+        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         input.setHint("#6750A4");
+        input.setHintTextColor(withAlpha(secondary, 0xAA));
+        input.setTextColor(textColor);
+        input.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        input.setBackground(rounded(card, dp(12), 0));
+        input.setPadding(dp(14), dp(10), dp(14), dp(10));
         String current = Config.getAccentColor();
         input.setText(current.startsWith("#") ? current : "");
-        input.setTextColor(textColor);
-        new AlertDialog.Builder(activity)
-            .setTitle(Utils.IsEnglish() ? "Custom hex color" : "Màu hex tuỳ chỉnh")
-            .setView(input)
-            .setNegativeButton(Utils.IsEnglish() ? "Cancel" : "Hủy", null)
-            .setPositiveButton(Utils.IsEnglish() ? "Save" : "Lưu", (d, which) ->
+        LinearLayout.LayoutParams inputParams = new LinearLayout.LayoutParams(
+            0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        inputParams.setMargins(dp(12), 0, 0, 0);
+        row.addView(input, inputParams);
+
+        Runnable updatePreview = () ->
+        {
+            int parsed = ThemeColors.parse(normalizeHex(input.getText().toString()), 0);
+            swatch.setImageDrawable(roundColor(parsed != 0 ? parsed : card, dp(40)));
+        };
+        updatePreview.run();
+        input.addTextChangedListener(new TextWatcher()
+        {
+            @Override public void beforeTextChanged(CharSequence s, int st, int c, int a) { }
+            @Override public void onTextChanged(CharSequence s, int st, int b, int c) { }
+            @Override public void afterTextChanged(Editable s) { updatePreview.run(); }
+        });
+
+        LinearLayout buttons = new LinearLayout(activity);
+        buttons.setOrientation(LinearLayout.HORIZONTAL);
+        buttons.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+        box.addView(buttons, new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        final Dialog customDialog = new Dialog(activity);
+
+        TextView cancel = new TextView(activity);
+        cancel.setText(english ? "Cancel" : "Hủy");
+        cancel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        cancel.setTextColor(secondary);
+        cancel.setPadding(dp(14), dp(10), dp(14), dp(10));
+        cancel.setOnClickListener(v -> customDialog.dismiss());
+        buttons.addView(cancel);
+
+        TextView save = new TextView(activity);
+        save.setText(english ? "Save" : "Lưu");
+        save.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        save.setTypeface(Typeface.DEFAULT_BOLD);
+        save.setTextColor(accent);
+        save.setPadding(dp(14), dp(10), dp(14), dp(10));
+        save.setOnClickListener(v ->
+        {
+            String value = normalizeHex(input.getText().toString());
+            if (ThemeColors.parse(value, 0) == 0 && !"#000000".equalsIgnoreCase(value))
             {
-                String value = input.getText().toString().trim();
-                if (!value.startsWith("#"))
-                    value = "#" + value;
-                if (ThemeColors.parse(value, 0) == 0 && !"#000000".equalsIgnoreCase(value))
-                {
-                    Toast.makeText(activity,
-                        Utils.IsEnglish() ? "Invalid color" : "Màu không hợp lệ",
-                        Toast.LENGTH_SHORT).show();
-                    return;
-                }
-                Config.setAccentColor(value.toUpperCase());
                 Toast.makeText(activity,
-                    Utils.IsEnglish() ? "Accent color saved" : "Đã lưu màu nhấn",
+                    english ? "Invalid color" : "Màu không hợp lệ",
                     Toast.LENGTH_SHORT).show();
-                dismiss();
-            })
-            .show();
+                return;
+            }
+            Config.setAccentColor(value.toUpperCase());
+            Toast.makeText(activity,
+                english ? "Accent color saved" : "Đã lưu màu nhấn",
+                Toast.LENGTH_SHORT).show();
+            customDialog.dismiss();
+            dismiss();
+        });
+        buttons.addView(save);
+
+        customDialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        customDialog.setContentView(box);
+        customDialog.setCanceledOnTouchOutside(true);
+        customDialog.show();
+        Window window = customDialog.getWindow();
+        if (window != null)
+        {
+            window.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
+            int width = (int)(activity.getResources().getDisplayMetrics().widthPixels * 0.88f);
+            window.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
+            window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE
+                | android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        }
+    }
+
+    private static String normalizeHex(String raw)
+    {
+        String value = raw.trim();
+        return value.startsWith("#") ? value : "#" + value;
     }
 
     private void dismiss()
@@ -312,6 +400,25 @@ public final class AccentColorDialog
         return fallback;
     }
 
+    private boolean isDarkSurface()
+    {
+        int bg = resolve(android.R.attr.colorBackgroundFloating, 0);
+        if (bg != 0)
+            return luma(bg) < 0.5f;
+        return (activity.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+            == Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    private static float luma(int color)
+    {
+        return (0.299f * Color.red(color) + 0.587f * Color.green(color) + 0.114f * Color.blue(color)) / 255f;
+    }
+
+    private static boolean isLight(int color)
+    {
+        return luma(color) > 0.7f;
+    }
+
     private GradientDrawable rounded(int color, int radius, int stroke)
     {
         GradientDrawable drawable = new GradientDrawable();
@@ -327,6 +434,7 @@ public final class AccentColorDialog
         GradientDrawable drawable = new GradientDrawable();
         drawable.setShape(GradientDrawable.OVAL);
         drawable.setColor(color);
+        drawable.setStroke(Math.max(1, dp(1)), withAlpha(textColor, 0x26));
         return drawable;
     }
 

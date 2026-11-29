@@ -1154,11 +1154,11 @@ public class LiquidGlassTabBarHook extends BaseHook
             "    float3 tCol = tintTabInkIfInsideBar(basePx, fragCoord, uDark);" +
             "    return mix(basePx, half4(half3(tCol * float(basePx.a)), basePx.a), half(mask));" +
             "  }" +
-            "  float bevelW = 18.0 * uDensity;" +
+            "  float bevelW = 12.0 * uDensity;" +
             "  float u = clamp(-d / bevelW, 0.0, 1.0);" +
             "  float lensCurve = pow(1.0 - u, 3.6);" +
             "  float2 grad = sdGrad(p, halfSize, uRadius);" +
-            "  float refractMag = lensCurve * (18.5 * uDensity) * uInflate;" +
+            "  float refractMag = lensCurve * (10.0 * uDensity) * uInflate;" +
             "  float2 cRCoord = fragCoord - grad * (refractMag * 0.58);" +
             "  float2 cGCoord = fragCoord - grad * (refractMag * 1.00);" +
             "  float2 cBCoord = fragCoord - grad * (refractMag * 1.52);" +
@@ -1176,6 +1176,15 @@ public class LiquidGlassTabBarHook extends BaseHook
             "  half4 lensPx = half4(half3(glassRgb), half(1.0));" +
             "  return mix(basePx, lensPx, half(mask));" +
             "}";
+
+        // Lens chỉ phồng nhẹ khi nhấn (~1.5dp mỗi cạnh) thay vì 1.42x.
+        private static final float LENS_PRESS_SCALE = 1.08f;
+        // Icon + tên của tab đang chọn chỉ zoom ~1.5dp (22dp * 0.07).
+        private static final float ITEM_ZOOM = 0.07f;
+        // Lớp màu accent vẽ dày hơn lớp trắng bên dưới (stroke 1dp = ~0.5dp mỗi cạnh).
+        private static final float OVERLAY_GROW_DP = 1.0f;
+        // Overlay (droplet) rộng hơn vùng nội dung 1.5dp mỗi cạnh.
+        private static final float OVERLAY_PAD_DP = 1.5f;
 
         private final TabBarReplacement owner;
         private final float density;
@@ -1229,13 +1238,14 @@ public class LiquidGlassTabBarHook extends BaseHook
         private float targetBarScale = 1f;
         private float scaleY = 1f;
         private float stretchY = 0f;
+        // > 0 khi đang vẽ lớp accent: làm dày nét để phủ kín viền trắng bên dưới
+        private float overlayGrow = 0f;
 
-        // V6 motion: position 1000/1, press 420/0.90, scaleX 150/0.68,
-        // scaleY 175/0.76, stretch 210/0.79.
-        private final Spring posSpring = new Spring(0.5f, 650f, 0.9f);
+        // Motion: lens trượt có overshoot nhẹ (kiểu giọt nước), phồng/xẹp nảy nhẹ.
+        private final Spring posSpring = new Spring(0.5f, 520f, 0.82f);
         private final Spring pressSpring = new Spring(0f, 420f, 0.90f);
-        private final Spring scaleXSpring = new Spring(1f, 150f, 0.68f);
-        private final Spring scaleYSpring = new Spring(1f, 175f, 0.76f);
+        private final Spring scaleXSpring = new Spring(1f, 300f, 0.60f);
+        private final Spring scaleYSpring = new Spring(1f, 340f, 0.64f);
         private final Spring stretchSpring = new Spring(0f, 210f, 0.79f);
 
         // Scroll-to-minimize state
@@ -1269,6 +1279,7 @@ public class LiquidGlassTabBarHook extends BaseHook
             fallbackRimPaint.setStyle(Paint.Style.STROKE);
 
             textPaint.setTextAlign(Paint.Align.CENTER);
+            textPaint.setStrokeJoin(Paint.Join.ROUND);
             textPaint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
             textPaint.setTextSize(10.5f * scaledDensity);
 
@@ -1530,37 +1541,60 @@ public class LiquidGlassTabBarHook extends BaseHook
 
             // 5. All tab icons & labels drawn in neutral ink (tinted active blue inside GPU shader)
             int inkColor = dark ? 0xFFFFFFFF : 0xFF111111;
-            drawAllTabItems(canvas, inkColor, false);
+            drawAllTabItems(canvas, inkColor, false, false);
+
+            // 6. Accent overlay (slightly fatter) clipped to the lens, covers the neutral ink beneath
+            if (!dropletRect.isEmpty())
+            {
+                float dropR = dropletRect.height() * 0.5f;
+                clipPath.reset();
+                clipPath.addRoundRect(dropletRect, dropR, dropR, Path.Direction.CW);
+                canvas.save();
+                canvas.clipPath(clipPath);
+                drawAllTabItems(canvas, liquidAccent(dark), false, true);
+                canvas.restore();
+            }
         }
 
-        private void drawAllTabItems(Canvas canvas, int color, boolean activeBold)
+        private void drawAllTabItems(Canvas canvas, int color, boolean activeBold, boolean overlay)
         {
             int count = owner.tabs.size();
             if (count == 0)
                 return;
             float tabW = capsuleRect.width() / count;
-            // V6: foreground content grows from 1.0 to 1.20 only while pressed;
-            // geometry of the dock itself is independent (no font shrinking).
-            float contentScale = 1f + 0.20f * clamp(inflateProgress, 0f, 1f);
+            float press = clamp(inflateProgress, 0f, 1f);
+            overlayGrow = overlay ? dpf(OVERLAY_GROW_DP) : 0f;
             for (int i = 0; i < count; i++)
             {
+                float dist = Math.abs(currentTabPos - (i + 0.5f));
+                // The overlay is clipped to the lens, so far-away tabs need no second pass.
+                if (overlay && dist > 1.25f)
+                    continue;
+
                 TabItemInfo info = owner.tabs.get(i);
                 float cx = capsuleRect.left + tabW * (i + 0.5f);
                 float cy = capsuleRect.centerY();
-                boolean underLens = i == activeIndex || (pointerDown && i == hoveredIndex);
+
+                // Zoom follows the lens position (smoothstep), so it eases in/out
+                // together with the spring instead of popping on the touched tab.
+                float focus = clamp(1f - dist, 0f, 1f);
+                focus = focus * focus * (3f - 2f * focus);
+                float zoom = 1f + ITEM_ZOOM * press * focus;
+
                 int save = canvas.save();
-                if (underLens && contentScale > 1.001f)
+                if (zoom > 1.001f)
                 {
                     canvas.translate(cx, cy);
-                    canvas.scale(contentScale, contentScale);
+                    canvas.scale(zoom, zoom);
                     canvas.translate(-cx, -cy);
                 }
-                drawSingleTabItem(canvas, info, cx, cy, color, activeBold || i == activeIndex);
+                drawSingleTabItem(canvas, info, cx, cy, color, activeBold || i == activeIndex, overlay);
                 canvas.restoreToCount(save);
             }
+            overlayGrow = 0f;
         }
 
-        private void drawSingleTabItem(Canvas canvas, TabItemInfo info, float cx, float cy, int color, boolean bold)
+        private void drawSingleTabItem(Canvas canvas, TabItemInfo info, float cx, float cy, int color, boolean bold, boolean overlay)
         {
             float iconSize = dpf(22f - 1.5f * collapseProgress);
             // Smoothly glide icon from upper position down to exact vertical center as labels fade
@@ -1573,12 +1607,15 @@ public class LiquidGlassTabBarHook extends BaseHook
                 int aColor = Color.argb((int) (Color.alpha(color) * labelAlpha),
                     Color.red(color), Color.green(color), Color.blue(color));
                 textPaint.setColor(aColor);
+                textPaint.setStyle(overlay ? Paint.Style.FILL_AND_STROKE : Paint.Style.FILL);
+                textPaint.setStrokeWidth(overlay ? overlayGrow : 0f);
                 textPaint.setFakeBoldText(bold);
                 float textY = cy + dpf(16.5f) + dpf(4f) * collapseProgress;
                 canvas.drawText(info.label, cx, textY, textPaint);
             }
 
-            if (info.badgeText != null && !info.badgeText.isEmpty())
+            // Badge is only drawn once (neutral pass), the overlay would just duplicate it.
+            if (!overlay && info.badgeText != null && !info.badgeText.isEmpty())
             {
                 float bx = cx + dpf(12f);
                 float by = iconCy - dpf(8f);
@@ -1587,6 +1624,21 @@ public class LiquidGlassTabBarHook extends BaseHook
                 RectF br = new RectF(bx - bw * 0.5f, by - bh * 0.5f, bx + bw * 0.5f, by + bh * 0.5f);
                 canvas.drawRoundRect(br, bh * 0.5f, bh * 0.5f, badgePaint);
                 canvas.drawText(info.badgeText, bx, by + dpf(3.2f), badgeTextPaint);
+            }
+        }
+
+        /** Main icon fill; fattened by overlayGrow while drawing the accent overlay. */
+        private void setIconFill()
+        {
+            if (overlayGrow > 0f)
+            {
+                iconPaint.setStyle(Paint.Style.FILL_AND_STROKE);
+                iconPaint.setStrokeWidth(overlayGrow);
+            }
+            else
+            {
+                iconPaint.setStyle(Paint.Style.FILL);
+                iconPaint.setStrokeWidth(0f);
             }
         }
 
@@ -1600,7 +1652,7 @@ public class LiquidGlassTabBarHook extends BaseHook
             switch (kind)
             {
                 case MESSAGES:
-                    iconPaint.setStyle(Paint.Style.FILL);
+                    setIconFill();
                     RectF bubble = new RectF(cx - r * 0.92f, cy - r * 0.80f, cx + r * 0.92f, cy + r * 0.68f);
                     canvas.drawRoundRect(bubble, r * 0.65f, r * 0.65f, iconPaint);
                     iconPath.reset();
@@ -1617,7 +1669,7 @@ public class LiquidGlassTabBarHook extends BaseHook
                     break;
 
                 case CONTACTS:
-                    iconPaint.setStyle(Paint.Style.FILL);
+                    setIconFill();
                     RectF book = new RectF(cx - r * 0.78f, cy - r * 0.86f, cx + r * 0.78f, cy + r * 0.86f);
                     canvas.drawRoundRect(book, r * 0.25f, r * 0.25f, iconPaint);
                     iconPaint.setColor(owner.isDarkTheme ? 0xFF282A2E : Color.WHITE);
@@ -1628,7 +1680,7 @@ public class LiquidGlassTabBarHook extends BaseHook
                     break;
 
                 case DISCOVERY:
-                    iconPaint.setStyle(Paint.Style.FILL);
+                    setIconFill();
                     float gap = r * 0.14f;
                     float sq = r * 0.66f;
                     float cr = r * 0.14f;
@@ -1642,7 +1694,7 @@ public class LiquidGlassTabBarHook extends BaseHook
                     break;
 
                 case TIMELINE:
-                    iconPaint.setStyle(Paint.Style.FILL);
+                    setIconFill();
                     canvas.drawCircle(cx, cy, r * 0.84f, iconPaint);
                     iconPaint.setColor(owner.isDarkTheme ? 0xFF282A2E : Color.WHITE);
                     iconPaint.setStyle(Paint.Style.STROKE);
@@ -1652,7 +1704,7 @@ public class LiquidGlassTabBarHook extends BaseHook
                     break;
 
                 case PROFILE:
-                    iconPaint.setStyle(Paint.Style.FILL);
+                    setIconFill();
                     canvas.drawCircle(cx, cy - r * 0.36f, r * 0.38f, iconPaint);
                     iconPath.reset();
                     iconPath.moveTo(cx - r * 0.78f, cy + r * 0.84f);
@@ -1663,7 +1715,7 @@ public class LiquidGlassTabBarHook extends BaseHook
                     break;
 
                 case GROUPS:
-                    iconPaint.setStyle(Paint.Style.FILL);
+                    setIconFill();
                     canvas.drawCircle(cx - r * 0.28f, cy - r * 0.30f, r * 0.30f, iconPaint);
                     canvas.drawCircle(cx + r * 0.34f, cy - r * 0.22f, r * 0.24f, iconPaint);
                     canvas.drawArc(cx - r * 0.88f, cy + r * 0.12f, cx + r * 0.32f, cy + r * 1.10f, 180f, 180f, true, iconPaint);
@@ -1672,7 +1724,7 @@ public class LiquidGlassTabBarHook extends BaseHook
 
                 case MORE:
                 default:
-                    iconPaint.setStyle(Paint.Style.FILL);
+                    setIconFill();
                     canvas.drawCircle(cx - r * 0.56f, cy, r * 0.18f, iconPaint);
                     canvas.drawCircle(cx, cy, r * 0.18f, iconPaint);
                     canvas.drawCircle(cx + r * 0.56f, cy, r * 0.18f, iconPaint);
@@ -1755,22 +1807,11 @@ public class LiquidGlassTabBarHook extends BaseHook
             else
             {
                 drawGlassForeground(canvas, dark, false);
-                if (!dropletRect.isEmpty())
+                if (!dropletRect.isEmpty() && inflateProgress > 0.02f)
                 {
-                    int activeBlue = liquidAccent(dark);
-                    canvas.save();
-                    clipPath.reset();
-                    clipPath.addRoundRect(dropletRect, dropRadius, dropRadius, Path.Direction.CW);
-                    canvas.clipPath(clipPath);
-                    drawAllTabItems(canvas, activeBlue, true);
-                    canvas.restore();
-
-                    if (inflateProgress > 0.02f)
-                    {
-                        fallbackRimPaint.setStrokeWidth(dpf(1.0f));
-                        fallbackRimPaint.setColor(Color.argb((int) (220 * inflateProgress), 255, 255, 255));
-                        canvas.drawRoundRect(dropletRect, dropRadius, dropRadius, fallbackRimPaint);
-                    }
+                    fallbackRimPaint.setStrokeWidth(dpf(1.0f));
+                    fallbackRimPaint.setColor(Color.argb((int) (220 * inflateProgress), 255, 255, 255));
+                    canvas.drawRoundRect(dropletRect, dropRadius, dropRadius, fallbackRimPaint);
                 }
             }
         }
@@ -1787,17 +1828,18 @@ public class LiquidGlassTabBarHook extends BaseHook
             float restH = Math.max(capsuleRect.height() - dpf(10f), dpf(36f));
             float restW = Math.max(tabW - dpf(4f), restH * 1.22f);
 
-            // V6: pressed droplet scale 1.42 (clamped 1.52), velocity stretch
-            // up to +24% horizontally and -14% vertically, spring-driven.
-            float w = restW * barScale * (1f + stretchX * 0.24f);
-            float h = restH * scaleY * (1f - stretchY * 0.14f);
+            // Pressed droplet swells a little; velocity stretch is mild and the
+            // height never drops below rest so the icon/label always stay covered.
+            float w = restW * barScale * (1f + stretchX * 0.10f);
+            float h = Math.max(restH, restH * scaleY * (1f - stretchY * 0.03f));
 
             float cx = capsuleRect.left + currentTabPos * tabW;
             float cy = capsuleRect.centerY();
-            // Enlarge the accent-colored overlay by another 1px (2px total)
-            // so the pale layer behind cannot leak outside the droplet.
-            out.set(cx - w * 0.5f - 2f, cy - h * 0.5f - 2f,
-                cx + w * 0.5f + 2f, cy + h * 0.5f + 2f);
+            // Accent overlay is wider than the content so the white icon/label
+            // and the pale layer behind cannot leak outside the droplet.
+            float pad = dpf(OVERLAY_PAD_DP);
+            out.set(cx - w * 0.5f - pad, cy - h * 0.5f - pad,
+                cx + w * 0.5f + pad, cy + h * 0.5f + pad);
         }
 
         @SuppressLint("ClickableViewAccessibility")
@@ -1835,7 +1877,7 @@ public class LiquidGlassTabBarHook extends BaseHook
                     targetTouchGlow = 1f;
                     targetBarOffsetX = clamp((x - baseCapsuleRect.centerX()) * 0.022f, -dpf(4.5f), dpf(4.5f));
                     targetBarOffsetY = clamp((y - baseCapsuleRect.centerY()) * 0.03f, -dpf(2.2f), dpf(2.2f));
-                    targetBarScale = 1.42f;
+                    targetBarScale = LENS_PRESS_SCALE;
 
                     int hit = indexForX(x, count);
                     hoveredIndex = hit;
@@ -1866,7 +1908,7 @@ public class LiquidGlassTabBarHook extends BaseHook
                     targetTouchGlow = 1f;
                     targetBarOffsetX = clamp((x - baseCapsuleRect.centerX()) * 0.026f, -dpf(5.5f), dpf(5.5f));
                     targetBarOffsetY = clamp((y - baseCapsuleRect.centerY()) * 0.035f, -dpf(2.5f), dpf(2.5f));
-                    targetBarScale = 1.42f;
+                    targetBarScale = LENS_PRESS_SCALE;
 
                     float tabW = capsuleRect.width() / count;
                     float minCx = capsuleRect.left + tabW * 0.44f;
@@ -1982,13 +2024,13 @@ public class LiquidGlassTabBarHook extends BaseHook
                 moving |= pressSpring.update(dt);
                 inflateProgress = clamp(pressSpring.value(), 0f, 1f);
 
-                // Droplet expands to 1.42 while held/dragged, clamped to 1.52.
+                // Droplet swells slightly while held/dragged (spring may overshoot a bit).
                 scaleXSpring.animateTo(targetBarScale);
                 moving |= scaleXSpring.update(dt);
-                barScale = clamp(scaleXSpring.value(), 1f, 1.52f);
+                barScale = clamp(scaleXSpring.value(), 1f, LENS_PRESS_SCALE + 0.05f);
                 scaleYSpring.animateTo(targetBarScale);
                 moving |= scaleYSpring.update(dt);
-                scaleY = clamp(scaleYSpring.value(), 1f, 1.52f);
+                scaleY = clamp(scaleYSpring.value(), 1f, LENS_PRESS_SCALE + 0.05f);
 
                 // Normalized velocity -> organic stretch (max +24% X / -14% Y).
                 float normalizedVelocity = clamp(velocityTab / 4f, -1f, 1f);
