@@ -8,7 +8,12 @@ import android.widget.Toast;
 import com.ketch.Ketch;
 
 import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.lang.reflect.Method;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.HashMap;
 
 /** Downloads the catalogue's fonts and emoji font with Ketch, then activates them. */
@@ -42,7 +47,7 @@ public final class FontDownloadManager
                 if (cause instanceof IllegalStateException)
                     Logger.i("WorkManager already initialised");
                 else
-                    Logger.e("WorkManager init failed: " + t.getMessage());
+                    Logger.e("WorkManager init failed: " + t);
             }
             ketch = Ketch.Companion.builder().build(application);
         }
@@ -83,9 +88,49 @@ public final class FontDownloadManager
         }
         catch (Throwable t)
         {
-            Logger.e("Font download failed: " + t.getMessage());
-            toast(context, S.tr("fontDownloadFailed"));
+            Logger.e("Ketch download unavailable, using direct download: " + t.getMessage());
+            downloadDirect(context, entry, emoji);
         }
+    }
+
+    /** Fallback for hosts where WorkManager/Ketch cannot initialise. */
+    private static void downloadDirect(Context context, FontCatalog.Entry entry, boolean emoji)
+    {
+        new Thread(() ->
+        {
+            try
+            {
+                HttpURLConnection connection = (HttpURLConnection)new URL(entry.url(context)).openConnection();
+                connection.setConnectTimeout(15000);
+                connection.setReadTimeout(30000);
+                connection.setRequestProperty("User-Agent", "ZaloXposed");
+                int response = connection.getResponseCode();
+                if (response != HttpURLConnection.HTTP_OK)
+                    throw new IOException("HTTP " + response);
+                File directory = CustomFont.getFontDir(context);
+                File temporary = new File(directory, entry.fileName + ".tmp");
+                try (InputStream input = connection.getInputStream();
+                     FileOutputStream output = new FileOutputStream(temporary, false))
+                {
+                    byte[] buffer = new byte[16384];
+                    int count;
+                    while ((count = input.read(buffer)) != -1)
+                        output.write(buffer, 0, count);
+                }
+                connection.disconnect();
+                File target = new File(directory, entry.fileName);
+                if (target.exists() && !target.delete())
+                    throw new IOException("Cannot replace " + target.getName());
+                if (!temporary.renameTo(target))
+                    throw new IOException("Cannot rename " + temporary.getName());
+                activate(context, target, entry, emoji);
+            }
+            catch (Throwable t)
+            {
+                Logger.e("Direct font download failed: " + t);
+                toast(context, S.tr("fontDownloadFailed"));
+            }
+        }, "zx-font-direct").start();
     }
 
     /**
@@ -126,8 +171,8 @@ public final class FontDownloadManager
                     lastSize = size;
                 }
             }
-            Logger.e("Font download timed out: " + file.getAbsolutePath());
-            toast(context, S.tr("fontDownloadFailed"));
+            Logger.e("Ketch download timed out, using direct download: " + file.getAbsolutePath());
+            downloadDirect(context, entry, emoji);
         }, "zx-font-download").start();
     }
 
