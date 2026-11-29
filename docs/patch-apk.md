@@ -1,4 +1,4 @@
-# Patch APK để đổi biểu tượng Zalo
+# Patch APK
 
 Module ZaloXposed chạy **bên trong** tiến trình Zalo nên không thể tự thêm biểu tượng ra màn hình chính. Muốn đổi icon, APK Zalo phải được patch để khai báo sẵn các `activity-alias`; module chỉ bật/tắt các alias đó.
 
@@ -223,29 +223,3 @@ Nếu mục này vẫn hiện *"Không khả dụng trên APK này"*:
 - Nếu APK bị cập nhật, các alias có thể mất; hãy patch lại.
 - Không đặt hai alias cùng bật; launcher có thể hiện hai icon.
 - Tên alias và tên file ảnh nên cố định giữa các lần patch để cài đè không lỗi.
-
----
-
-## 10. Vá native library trong lúc chạy
-
-Module có một hook **luôn bật**, không cần bật trong cài đặt: `NativeLibraryPatchHook`. Trước khi Zalo gọi `System.loadLibrary("native_utils")`, hook nhận diện phiên bản thư viện rồi áp dụng 3 điểm vá ARM64 trong `libnative_utils.so`.
-
-| Bản | Lệnh nhận diện (chỉ kiểm tra) | Nhánh khởi tạo | Lời gọi thoát JNI |
-|---|---|---|---|
-| 26.08.01 | `0x28160`: `bl …` (`a9 10 00 94`) | `0x2812c` → `nop` | `0x2c4ec` → `nop` |
-| 26.11.01 | `0x26998`: `bl …` (`72 10 00 94`) | `0x26964` → `nop` | `0x2ac48` → `nop` |
-
-Điểm trả về thất bại của kiểm tra ký (`mov w0, wzr` → `mov w0, #1`) **không dùng offset cứng**: hook quét toàn bộ file để tìm đúng cấu trúc `bl` → nhánh điều kiện → `mov w0, wzr` → `b …`. Cách này dùng được cho cả hai bản.
-
-Quy trình của hook:
-
-1. Đọc `libnative_utils.so` từ `nativeLibraryDir` của Zalo, kiểm tra đây là ELF64 ARM64.
-2. So sánh SHA-256 (`dd8f1601…83bbbeb`) chỉ để ghi log; sai hash vẫn tiếp tục nhận diện bằng lệnh.
-3. Khớp lệnh nhận diện của bản nào thì kiểm tra tiếp nhánh khởi tạo và lời gọi thoát của bản đó; nếu thiếu lệnh thì bỏ qua.
-4. Ghi bytes đã vá. Ưu tiên ghi đè ngay file trong `nativeLibraryDir` nếu có quyền; nếu không, chép bản vá vào `filesDir/zx-native/` và chuyển hướng lời gọi `loadLibrary` tới bản đó.
-5. Nếu sai phiên bản, sai lệnh, hoặc không ghi được: hook **bỏ qua** và để Zalo nạp thư viện gốc (fail-open).
-
-Script [`tools/patch_native_utils.py`](../tools/patch_native_utils.py) ghi rõ 3 offset của bản 26.08.01 để patch thủ công. Nếu đổi offset bản đó, phải sửa cả script và `NativeLibraryPatchHook` cho đồng bộ; bản 26.11.01 chỉ nằm trong hook.
-
-> Lưu ý: đây là nỗ lực "best effort". Trên một số bản Android/APK, thư mục `lib/arm64/` không cho ghi và việc nạp bản sao từ `filesDir` có thể không phân giải được dependency. Nếu gặp lỗi, hãy patch file `.so` trực tiếp trong APK trước khi cài — cách đó luôn ổn định. Patch APK kiểu đó cũng nên xoá các thư viện ngoài `arm64-v8a` để Zalo không nạp nhầm ABI cũ.
-
