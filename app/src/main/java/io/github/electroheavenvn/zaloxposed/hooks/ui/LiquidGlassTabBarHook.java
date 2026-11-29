@@ -1177,8 +1177,9 @@ public class LiquidGlassTabBarHook extends BaseHook
             "  return mix(basePx, lensPx, half(mask));" +
             "}";
 
-        // Lens chỉ phồng nhẹ khi nhấn (~1.5dp mỗi cạnh) thay vì 1.42x.
-        private static final float LENS_PRESS_SCALE = 1.08f;
+        // Lens phồng to khi nhấn (1.42x, clamp 1.52x).
+        private static final float LENS_PRESS_SCALE = 1.42f;
+        private static final float LENS_MAX_SCALE = 1.52f;
         // Icon + tên của tab đang chọn chỉ zoom ~1.5dp (22dp * 0.07).
         private static final float ITEM_ZOOM = 0.07f;
         // Lớp màu accent vẽ dày hơn lớp trắng bên dưới (stroke 1dp = ~0.5dp mỗi cạnh).
@@ -1828,10 +1829,10 @@ public class LiquidGlassTabBarHook extends BaseHook
             float restH = Math.max(capsuleRect.height() - dpf(10f), dpf(36f));
             float restW = Math.max(tabW - dpf(4f), restH * 1.22f);
 
-            // Pressed droplet swells a little; velocity stretch is mild and the
-            // height never drops below rest so the icon/label always stay covered.
-            float w = restW * barScale * (1f + stretchX * 0.10f);
-            float h = Math.max(restH, restH * scaleY * (1f - stretchY * 0.03f));
+            // Pressed droplet scale 1.42 (clamped 1.52), velocity stretch
+            // up to +24% horizontally and -14% vertically, spring-driven.
+            float w = restW * barScale * (1f + stretchX * 0.24f);
+            float h = restH * scaleY * (1f - stretchY * 0.14f);
 
             float cx = capsuleRect.left + currentTabPos * tabW;
             float cy = capsuleRect.centerY();
@@ -2024,13 +2025,13 @@ public class LiquidGlassTabBarHook extends BaseHook
                 moving |= pressSpring.update(dt);
                 inflateProgress = clamp(pressSpring.value(), 0f, 1f);
 
-                // Droplet swells slightly while held/dragged (spring may overshoot a bit).
+                // Droplet expands to 1.42 while held/dragged, clamped to 1.52.
                 scaleXSpring.animateTo(targetBarScale);
                 moving |= scaleXSpring.update(dt);
-                barScale = clamp(scaleXSpring.value(), 1f, LENS_PRESS_SCALE + 0.05f);
+                barScale = clamp(scaleXSpring.value(), 1f, LENS_MAX_SCALE);
                 scaleYSpring.animateTo(targetBarScale);
                 moving |= scaleYSpring.update(dt);
-                scaleY = clamp(scaleYSpring.value(), 1f, LENS_PRESS_SCALE + 0.05f);
+                scaleY = clamp(scaleYSpring.value(), 1f, LENS_MAX_SCALE);
 
                 // Normalized velocity -> organic stretch (max +24% X / -14% Y).
                 float normalizedVelocity = clamp(velocityTab / 4f, -1f, 1f);
