@@ -19,6 +19,7 @@ import org.luckypray.dexkit.DexKitBridge;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.Locale;
 
 import io.github.electroheavenvn.zaloxposed.hooks.*;
 import io.github.electroheavenvn.zaloxposed.hooks.functional.*;
@@ -212,9 +213,17 @@ public class ZaloXposedLoader extends XposedModule
         });
     }
 
+    /** Accepts Zalo and its clones, but not unrelated processes such as WebView. */
+    private static boolean isZaloProcess(String name)
+    {
+        return name != null && name.toLowerCase(Locale.ROOT).contains("zalo");
+    }
+
     @Override
     public void onModuleLoaded(ModuleLoadedParam param)
     {
+        if (!isZaloProcess(param.getProcessName()))
+            return;
         log(Log.INFO, MorpheConstants.getModuleName(), "Loaded");
         Logger.Init(this);
     }
@@ -223,6 +232,8 @@ public class ZaloXposedLoader extends XposedModule
     @Override
     public void onPackageReady(PackageReadyParam param)
     {
+        if (!isZaloProcess(param.getPackageName()))
+            return;
         long startTime = System.currentTimeMillis();
         Logger.i("Loading ZaloXposed");
         MorpheConstants.detect(param.getApplicationInfo().sourceDir, param.getPackageName());

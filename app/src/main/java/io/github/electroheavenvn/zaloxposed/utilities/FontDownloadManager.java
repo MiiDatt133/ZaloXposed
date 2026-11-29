@@ -8,6 +8,7 @@ import android.widget.Toast;
 import com.ketch.Ketch;
 
 import java.io.File;
+import java.lang.reflect.Method;
 import java.util.HashMap;
 
 /** Downloads the catalogue's fonts and emoji font with Ketch, then activates them. */
@@ -20,7 +21,31 @@ public final class FontDownloadManager
     private static synchronized Ketch ketch(Context context)
     {
         if (ketch == null)
-            ketch = Ketch.Companion.builder().build(context.getApplicationContext());
+        {
+            Context application = context.getApplicationContext();
+            // The module's WorkManagerInitializer provider is not registered in
+            // the host process, so initialise WorkManager explicitly first.
+            try
+            {
+                ClassLoader loader = FontDownloadManager.class.getClassLoader();
+                Class<?> workManager = Class.forName("androidx.work.WorkManager", true, loader);
+                Class<?> builderClass = Class.forName("androidx.work.Configuration$Builder", true, loader);
+                Class<?> configuration = Class.forName("androidx.work.Configuration", true, loader);
+                Object builder = builderClass.getDeclaredConstructor().newInstance();
+                Object config = builderClass.getMethod("build").invoke(builder);
+                Method initialize = workManager.getMethod("initialize", Context.class, configuration);
+                initialize.invoke(null, application, config);
+            }
+            catch (Throwable t)
+            {
+                Throwable cause = t.getCause();
+                if (cause instanceof IllegalStateException)
+                    Logger.i("WorkManager already initialised");
+                else
+                    Logger.e("WorkManager init failed: " + t.getMessage());
+            }
+            ketch = Ketch.Companion.builder().build(application);
+        }
         return ketch;
     }
 
