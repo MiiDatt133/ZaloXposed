@@ -1027,6 +1027,34 @@ public final class Config
     public static boolean getEnableBotEngine() { return (boolean)get(KEY_ENABLE_BOT_ENGINE, false); }
     public static void setEnableBotEngine(boolean value) { set(KEY_ENABLE_BOT_ENGINE, value); }
 
+    public static final String KEY_APP_ICON = "app_icon";
+    public static String getAppIcon() { Object value = get(KEY_APP_ICON, ""); return value instanceof String ? (String)value : ""; }
+    public static void setAppIcon(String value) { set(KEY_APP_ICON, value); }
+
+    public static final String KEY_ENABLE_SAVE_STORIES = "enable_save_stories";
+    public static boolean getEnableSaveStories() { return (boolean)get(KEY_ENABLE_SAVE_STORIES, false); }
+    public static void setEnableSaveStories(boolean value) { set(KEY_ENABLE_SAVE_STORIES, value); }
+
+    public static final String KEY_BYPASS_CONVERSATION_PROTECTION = "bypass_conversation_protection";
+    public static boolean getBypassConversationProtection() { return (boolean)get(KEY_BYPASS_CONVERSATION_PROTECTION, false); }
+    public static void setBypassConversationProtection(boolean value) { set(KEY_BYPASS_CONVERSATION_PROTECTION, value); }
+
+    public static final String KEY_MUTE_MENTION_ALL = "mute_mention_all";
+    public static boolean getMuteMentionAll() { return (boolean)get(KEY_MUTE_MENTION_ALL, false); }
+    public static void setMuteMentionAll(boolean value) { set(KEY_MUTE_MENTION_ALL, value); }
+
+    public static final String KEY_HIDE_PERSONAL_PROMOTIONS = "hide_personal_promotions";
+    public static boolean getHidePersonalPromotions() { return (boolean)get(KEY_HIDE_PERSONAL_PROMOTIONS, false); }
+    public static void setHidePersonalPromotions(boolean value) { set(KEY_HIDE_PERSONAL_PROMOTIONS, value); }
+
+    public static final String KEY_CALL_RECORDING_RETENTION_DAYS = "call_recording_retention_days";
+    public static int getCallRecordingRetentionDays()
+    {
+        Object value = get(KEY_CALL_RECORDING_RETENTION_DAYS, 0);
+        return value instanceof Number ? ((Number)value).intValue() : 0;
+    }
+    public static void setCallRecordingRetentionDays(int value) { set(KEY_CALL_RECORDING_RETENTION_DAYS, Math.max(0, value)); }
+
     public static final String KEY_ACCENT_COLOR = "accent_color";
 
     /** Hex string such as {@code #6750A4}, or the special value {@code monet}. */

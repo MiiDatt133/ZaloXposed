@@ -18,12 +18,15 @@ import io.github.electroheavenvn.zaloxposed.hooks.custommenu.ZButtonHelper;
 import io.github.electroheavenvn.zaloxposed.hooks.functional.ConfigImportExportHook;
 import io.github.electroheavenvn.zaloxposed.hooks.functional.CustomCallRingtoneHook;
 import io.github.electroheavenvn.zaloxposed.hooks.ui.AccentColorDialog;
+import io.github.electroheavenvn.zaloxposed.hooks.ui.CallRecordingsDialog;
 import io.github.electroheavenvn.zaloxposed.hooks.ui.CustomBackgroundHook;
 import io.github.electroheavenvn.zaloxposed.hooks.ui.CustomFontHook;
 import io.github.electroheavenvn.zaloxposed.utilities.CustomFont;
 import io.github.electroheavenvn.zaloxposed.utilities.Config;
 import io.github.electroheavenvn.zaloxposed.utilities.DexKitCache;
 import io.github.electroheavenvn.zaloxposed.utilities.S;
+import io.github.electroheavenvn.zaloxposed.utilities.AppIconManager;
+import io.github.electroheavenvn.zaloxposed.utilities.BackgroundUtils;
 import io.github.electroheavenvn.zaloxposed.microg.MicroGVariant;
 import io.github.electroheavenvn.zaloxposed.utilities.Utils;
 import io.github.electroheavenvn.zaloxposed.utilities.ZaloViewLauncher;
@@ -60,6 +63,18 @@ public final class SettingsMenu
         for (var variant : MicroGVariant.availableVariants)
             selections.add(new ListSelectionSettingFeature.Selection(variant.displayName, variant.id));
 
+        ListSelectionSettingFeature backgroundSource = new ListSelectionSettingFeature(
+            "bgSourceTitle", "", Config.KEY_BACKGROUND_SOURCE, List.of(
+                new ListSelectionSettingFeature.Selection("bgSourceAssets", Config.BG_SOURCE_ASSETS),
+                new ListSelectionSettingFeature.Selection("bgSourcePicker", Config.BG_SOURCE_PICKER),
+                new ListSelectionSettingFeature.Selection("bgSourceFolder", Config.BG_SOURCE_FOLDER)
+            ));
+        backgroundSource.setSelectionValidator((context, selection) ->
+        {
+            if (!Config.BG_SOURCE_FOLDER.equals(selection.getValue()))
+                return true;
+            return BackgroundUtils.requestFolderAccessForSource(context);
+        });
         settingItems.add(new SettingCategory("backgroundCategoryTitle", "backgroundCategoryDesc", List.of(
             new SettingSubCategory("backgroundImagesSubCategoryTitle", List.of(
                 new SwitchSettingFeature("customBackgroundTitle", "", Config.KEY_ENABLE_BACKGROUND),
@@ -76,11 +91,7 @@ public final class SettingsMenu
             new SettingSubCategory("bgSourceTitle", List.of(
                 new NumberSettingFeature("bgOpacityTitle", "", Config.KEY_BG_OPACITY),
                 new NumberSettingFeature("bgBlurTitle", "", Config.KEY_BG_BLUR),
-                new ListSelectionSettingFeature("bgSourceTitle", "", Config.KEY_BACKGROUND_SOURCE, List.of(
-                    new ListSelectionSettingFeature.Selection("bgSourceAssets", Config.BG_SOURCE_ASSETS),
-                    new ListSelectionSettingFeature.Selection("bgSourcePicker", Config.BG_SOURCE_PICKER),
-                    new ListSelectionSettingFeature.Selection("bgSourceFolder", Config.BG_SOURCE_FOLDER)
-                ))
+                backgroundSource
             ))
         )));
         settingItems.add(new SettingCategory("callRingtoneCategoryTitle", "callRingtoneCategoryDesc", List.of(
@@ -96,6 +107,15 @@ public final class SettingsMenu
             )),
             new SettingSubCategory("mediaFeaturesSubCategoryTitle", List.of(
                 new SwitchSettingFeature("autoRecordCallsTitle", "", Config.KEY_ENABLE_CALL_RECORDING),
+                new OptionSettingFeature("openRecordingsTitle", "openRecordingsDesc", (item, context) ->
+                    CallRecordingsDialog.show(context)),
+                new ListSelectionSettingFeature("recordingRetentionTitle", "recordingRetentionDesc",
+                    Config.KEY_CALL_RECORDING_RETENTION_DAYS, List.of(
+                        new ListSelectionSettingFeature.Selection("retentionOff", 0),
+                        new ListSelectionSettingFeature.Selection("retention30Days", 30),
+                        new ListSelectionSettingFeature.Selection("retention60Days", 60),
+                        new ListSelectionSettingFeature.Selection("retention90Days", 90)
+                    )),
                 new SwitchSettingFeature("customSoundsTitle", "", Config.KEY_CUSTOM_SOUNDS)
             ))
         )));
@@ -199,6 +219,11 @@ public final class SettingsMenu
                 new SwitchSettingFeature("showGroupsTabTitle", "", Config.KEY_SHOW_GROUPS_TAB),
                 new SwitchSettingFeature("showMoreTabTitle", "", Config.KEY_SHOW_MORE_TAB)
             )),
+            new SettingSubCategory("appIconSubCategoryTitle", List.of(
+                new ListSelectionSettingFeature("appIconTitle", "appIconDesc", Config.KEY_APP_ICON, List.of())
+                    .setSelectionsProvider(AppIconManager::selections)
+                    .setOnSelectedListener(selection -> AppIconManager.select(selection.getValue()))
+            )),
             new SettingSubCategory("uiCategoryTitle", List.of(
                 new SwitchSettingFeature("liquidGlassTabBarTitle", "liquidGlassTabBarDesc", Config.KEY_ENABLE_LIQUID_GLASS_TABBAR),
                 new ListSelectionSettingFeature("liquidGlassThemeTitle", "liquidGlassThemeDesc", Config.KEY_LIQUID_GLASS_THEME, List.of(
@@ -280,19 +305,23 @@ public final class SettingsMenu
         settingItems.add(new SettingCategory("moreFeaturesCategoryTitle", "moreFeaturesCategoryDesc", List.of(
             new SettingSubCategory("mediaSavingSubCategoryTitle", List.of(
                 new SwitchSettingFeature("enableHlsDownloadTitle", "", Config.KEY_ENABLE_HLS_DOWNLOAD),
-                new SwitchSettingFeature("enableExtendedMediaSaveTitle", "", Config.KEY_ENABLE_EXTENDED_MEDIA_SAVE)
+                new SwitchSettingFeature("enableExtendedMediaSaveTitle", "", Config.KEY_ENABLE_EXTENDED_MEDIA_SAVE),
+                new SwitchSettingFeature("saveStoriesTitle", "", Config.KEY_ENABLE_SAVE_STORIES)
             )),
             new SettingSubCategory("notificationsAndConversationsSubCategoryTitle", List.of(
                 new SwitchSettingFeature("notificationMarkReadTitle", "", Config.KEY_ENABLE_NOTIFICATION_MARK_READ),
                 new SwitchSettingFeature("promoNotificationFilterTitle", "", Config.KEY_ENABLE_PROMO_NOTIFICATION_FILTER),
                 new SwitchSettingFeature("hideCallHangupToastTitle", "", Config.KEY_HIDE_CALL_HANGUP_TOAST),
-                new SwitchSettingFeature("hideZStyleConversationTitle", "", Config.KEY_HIDE_ZSTYLE_CONVERSATION)
+                new SwitchSettingFeature("hideZStyleConversationTitle", "", Config.KEY_HIDE_ZSTYLE_CONVERSATION),
+                new SwitchSettingFeature("muteMentionAllTitle", "", Config.KEY_MUTE_MENTION_ALL),
+                new SwitchSettingFeature("bypassConversationProtectionTitle", "", Config.KEY_BYPASS_CONVERSATION_PROTECTION)
             )),
             new SettingSubCategory("interfaceTweaksSubCategoryTitle", List.of(
                 new SwitchSettingFeature("chatAvatarCometTitle", "", Config.KEY_ENABLE_CHAT_AVATAR_COMET),
                 new SwitchSettingFeature("hiddenSearchSparklesTitle", "", Config.KEY_ENABLE_HIDDEN_SEARCH_SPARKLES),
                 new SwitchSettingFeature("maxVideoQualityTitle", "", Config.KEY_ENABLE_MAX_VIDEO_QUALITY),
-                new SwitchSettingFeature("minimalTopBarTitle", "", Config.KEY_ENABLE_MINIMAL_TOP_BAR)
+                new SwitchSettingFeature("minimalTopBarTitle", "", Config.KEY_ENABLE_MINIMAL_TOP_BAR),
+                new SwitchSettingFeature("hidePersonalPromotionsTitle", "", Config.KEY_HIDE_PERSONAL_PROMOTIONS)
             )),
             new SettingSubCategory("messagingToolsSubCategoryTitle", List.of(
                 new SwitchSettingFeature("cleanChatListTitle", "", Config.KEY_ENABLE_CLEAN_CHAT_LIST),

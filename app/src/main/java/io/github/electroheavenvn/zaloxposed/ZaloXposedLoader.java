@@ -129,6 +129,10 @@ public class ZaloXposedLoader extends XposedModule
         hooks.add(new DriveContactsBypassHook());
         hooks.add(new UnlimitedPinHook());
         hooks.add(new BotEngineHook());
+        hooks.add(new StorySaveHook());
+        hooks.add(new ConversationProtectionBypassHook());
+        hooks.add(new MuteMentionAllHook());
+        hooks.add(new PersonalPromotionsHook());
     }
 
     @SuppressWarnings("deprecation")

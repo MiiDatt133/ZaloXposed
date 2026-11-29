@@ -14,6 +14,7 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
@@ -21,6 +22,7 @@ import java.util.List;
 
 import io.github.electroheavenvn.zaloxposed.settingsmenu.ListSelectionSettingFeature;
 import io.github.electroheavenvn.zaloxposed.utilities.Logger;
+import io.github.electroheavenvn.zaloxposed.utilities.S;
 import io.github.electroheavenvn.zaloxposed.utilities.Utils;
 
 public final class BottomSheetListSelectionHelper
@@ -56,6 +58,11 @@ public final class BottomSheetListSelectionHelper
         if (activity == null)
         {
             Logger.e("No live Activity");
+            return;
+        }
+        if (feature.getSelections().isEmpty())
+        {
+            Toast.makeText(activity, S.tr("optionUnavailable"), Toast.LENGTH_SHORT).show();
             return;
         }
         try
@@ -113,6 +120,8 @@ public final class BottomSheetListSelectionHelper
             ListItemSettingHelper.SetTick(row, i == selectedIndex);
             ListItemSettingHelper.SetOnClickListener(row, v ->
             {
+                if (!feature.canSelect(activity, index))
+                    return;
                 feature.select(index);
                 if (onPicked != null)
                     onPicked.run();

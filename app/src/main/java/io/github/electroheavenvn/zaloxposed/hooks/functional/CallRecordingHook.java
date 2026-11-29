@@ -13,6 +13,7 @@ import java.util.concurrent.Executors;
 import io.github.electroheavenvn.zaloxposed.hooks.BaseHook;
 import io.github.electroheavenvn.zaloxposed.utilities.CallRecordingStore;
 import io.github.electroheavenvn.zaloxposed.utilities.Config;
+import io.github.electroheavenvn.zaloxposed.utilities.CustomFont;
 import io.github.electroheavenvn.zaloxposed.utilities.HookUtils;
 import io.github.electroheavenvn.zaloxposed.utilities.Logger;
 
@@ -59,7 +60,28 @@ public class CallRecordingHook extends BaseHook
         hookTermination(peerClass, "zrtc_peer_force_stop");
         hookTermination(peerClass, "zrtc_peer_delete");
 
+        cleanupOldRecordings();
+
         Logger.i("Hooking: CallRecordingHook enabled");
+    }
+
+    /** Applies the optional retention policy once per process start. */
+    private void cleanupOldRecordings()
+    {
+        try
+        {
+            int days = Config.getCallRecordingRetentionDays();
+            if (days <= 0)
+                return;
+            Context context = CustomFont.getAppContext();
+            int deleted = CallRecordingStore.deleteOlderThan(context, days);
+            if (deleted > 0)
+                Logger.i("Deleted " + deleted + " expired call recordings");
+        }
+        catch (Throwable t)
+        {
+            Logger.e(t);
+        }
     }
 
     private void hookDirection(Class<?> peerClass, String name, String direction)

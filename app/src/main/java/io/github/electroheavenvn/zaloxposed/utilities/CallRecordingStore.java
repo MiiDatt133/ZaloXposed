@@ -172,4 +172,19 @@ public final class CallRecordingStore
             | ((bytes[offset + 2] & 0xff) << 16)
             | ((bytes[offset + 3] & 0xff) << 24);
     }
+
+    /** Deletes recordings older than {@code days}; a value of 0 keeps everything. */
+    public static int deleteOlderThan(Context context, int days)
+    {
+        if (context == null || days <= 0)
+            return 0;
+        long cutoff = System.currentTimeMillis() - days * 86_400_000L;
+        int deleted = 0;
+        for (File file : list(context))
+        {
+            if (file.lastModified() < cutoff && file.delete())
+                deleted++;
+        }
+        return deleted;
+    }
 }

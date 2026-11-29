@@ -15,6 +15,7 @@ import android.os.Build;
 import android.os.Environment;
 import android.provider.Settings;
 import android.util.Size;
+import android.widget.Toast;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -338,6 +339,36 @@ public final class BackgroundUtils {
         }
 
         return ensureFolderExists(context);
+    }
+
+    /**
+     * Called before the "Folder" background source is selected. Returns true
+     * only when the folder can actually be read and written. A missing
+     * manifest declaration blocks the selection instead of failing later.
+     */
+    public static boolean requestFolderAccessForSource(Context context) {
+        FolderAccess access = getFolderAccess(context);
+
+        if (access == FolderAccess.GRANTED) {
+            return ensureFolderExists(context);
+        }
+
+        if (access == FolderAccess.NOT_DECLARED) {
+            showToast(context, S.tr("folderPermissionNotDeclared"));
+            return false;
+        }
+
+        boolean requested = requestFolderAccess(context);
+        showToast(context, S.tr(requested
+            ? "folderPermissionRequested"
+            : "folderPermissionUnavailable"));
+        return false;
+    }
+
+    private static void showToast(Context context, String message) {
+        try {
+            Toast.makeText(context, message, Toast.LENGTH_LONG).show();
+        } catch (Throwable ignored) { }
     }
 
     public static boolean savePickedImage(Context context, Uri uri) {

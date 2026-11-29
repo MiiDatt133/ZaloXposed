@@ -251,6 +251,26 @@ public final class S
         trans.put("driveContactsBypassTitle", new String[] { "Drive restore without Contacts permission", "Khôi phục Drive không cần quyền Danh bạ" });
         trans.put("unlimitedPinTitle", new String[] { "Unlimited pinned conversations & ownership", "Ghim hội thoại & quyền sở hữu không giới hạn" });
         trans.put("botEngineTitle", new String[] { "Bot engine", "Trợ lý tự động" });
+        trans.put("saveStoriesTitle", new String[] { "Save Zalo stories", "Lưu story Zalo" });
+        trans.put("bypassConversationProtectionTitle", new String[] { "Bypass conversation protection", "Bỏ chặn hội thoại bảo vệ" });
+        trans.put("muteMentionAllTitle", new String[] { "Mute @All in muted groups", "Tắt @All trong nhóm đã tắt thông báo" });
+        trans.put("hidePersonalPromotionsTitle", new String[] { "Hide personal promotions", "Ẩn quảng cáo trong tab Cá nhân" });
+        trans.put("recordingRetentionTitle", new String[] { "Recording retention", "Thời gian giữ bản ghi" });
+        trans.put("recordingRetentionDesc", new String[] { "Delete old call recordings automatically", "Tự xoá bản ghi cuộc gọi cũ" });
+        trans.put("openRecordingsTitle", new String[] { "Saved recordings", "Bản ghi âm đã lưu" });
+        trans.put("openRecordingsDesc", new String[] { "Open, play, export or delete call recordings", "Mở, nghe, xuất hoặc xoá bản ghi cuộc gọi" });
+        trans.put("retentionOff", new String[] { "Keep all", "Giữ tất cả" });
+        trans.put("retention30Days", new String[] { "30 days", "30 ngày" });
+        trans.put("retention60Days", new String[] { "60 days", "60 ngày" });
+        trans.put("retention90Days", new String[] { "90 days", "90 ngày" });
+
+        trans.put("appIconSubCategoryTitle", new String[] { "App icon", "Biểu tượng ứng dụng" });
+        trans.put("appIconTitle", new String[] { "Launcher icon", "Biểu tượng ngoài màn hình" });
+        trans.put("appIconDesc", new String[] { "Switches between the icon aliases added by the APK patch; unavailable without the patch", "Chuyển giữa các biểu tượng do bản patch APK thêm vào; không khả dụng nếu chưa patch" });
+        trans.put("optionUnavailable", new String[] { "Not available on this APK", "Không khả dụng trên APK này" });
+        trans.put("folderPermissionNotDeclared", new String[] { "This APK does not declare storage permissions. Patch the APK to use folder backgrounds.", "APK này chưa khai báo quyền bộ nhớ. Hãy patch APK để dùng hình nền từ thư mục." });
+        trans.put("folderPermissionRequested", new String[] { "Grant storage access, then choose Folder again.", "Hãy cấp quyền bộ nhớ rồi chọn lại Thư mục." });
+        trans.put("folderPermissionUnavailable", new String[] { "Cannot request storage access.", "Không thể yêu cầu quyền bộ nhớ." });
 
         // Toasts & Messages
         trans.put("exportSuccess", new String[] { "Exported config file to: ", "Đã xuất tệp cấu hình ra: " });
