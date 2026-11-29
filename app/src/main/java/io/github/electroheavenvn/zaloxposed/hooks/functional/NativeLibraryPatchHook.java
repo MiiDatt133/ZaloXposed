@@ -126,7 +126,7 @@ public class NativeLibraryPatchHook extends BaseHook
     {
         if (inPlace)
             return chain.proceed();
-        File patched = prepare();
+        File patched = prepare(null);
         if (inPlace || patched == null)
             return chain.proceed();
         try
@@ -145,7 +145,7 @@ public class NativeLibraryPatchHook extends BaseHook
     {
         if (inPlace)
             return chain.proceed();
-        File patched = prepare();
+        File patched = prepare(path);
         if (inPlace || patched == null || patched.getAbsolutePath().equals(path))
             return chain.proceed();
         try
@@ -161,7 +161,7 @@ public class NativeLibraryPatchHook extends BaseHook
     }
 
     /** Prepares the patched copy once. Returns null whenever the patch cannot be applied. */
-    private synchronized File prepare()
+    private synchronized File prepare(String knownPath)
     {
         if (prepared)
             return usable ? patchedFile : null;
@@ -169,17 +169,31 @@ public class NativeLibraryPatchHook extends BaseHook
 
         try
         {
-            if (applicationInfo == null || applicationInfo.nativeLibraryDir == null)
+            File source = null;
+            if (knownPath != null && knownPath.endsWith(FILE_NAME))
             {
-                Logger.i("Native patch skipped: native library directory unavailable");
-                return null;
+                File known = new File(knownPath);
+                if (known.isFile())
+                    source = known;
             }
-            File source = new File(applicationInfo.nativeLibraryDir, FILE_NAME);
-            if (!source.isFile())
+            if (source == null)
+            {
+                for (File directory : candidateDirectories())
+                {
+                    File candidate = new File(directory, FILE_NAME);
+                    if (candidate.isFile())
+                    {
+                        source = candidate;
+                        break;
+                    }
+                }
+            }
+            if (source == null)
             {
                 Logger.i("Native patch skipped: " + FILE_NAME + " not found");
                 return null;
             }
+            Logger.i("Native patch source: " + source.getAbsolutePath());
 
             byte[] original = read(source);
             String digest = sha256(original);
@@ -234,6 +248,30 @@ public class NativeLibraryPatchHook extends BaseHook
             Logger.e("Native patch failed: " + t.getMessage());
             return null;
         }
+    }
+
+    /**
+     * Zalo extracts its libraries to app_native_lib_v2 on some builds, so the
+     * platform's nativeLibraryDir alone is not enough to find the target.
+     */
+    private List<File> candidateDirectories()
+    {
+        List<File> result = new ArrayList<>();
+        if (applicationInfo != null)
+        {
+            if (applicationInfo.nativeLibraryDir != null)
+                result.add(new File(applicationInfo.nativeLibraryDir));
+            if (applicationInfo.dataDir != null)
+                result.add(new File(applicationInfo.dataDir, "app_native_lib_v2"));
+        }
+        Context context = CustomFont.getAppContext();
+        if (context != null)
+        {
+            String packageName = context.getPackageName();
+            result.add(new File("/data/user/0/" + packageName + "/app_native_lib_v2"));
+            result.add(new File("/data/data/" + packageName + "/app_native_lib_v2"));
+        }
+        return result;
     }
 
     /** Selects a profile, verifies all of its sites, then writes the three fixes. */
