@@ -10,7 +10,6 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
-import java.lang.reflect.Method;
 import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,27 +18,24 @@ import java.util.Locale;
 import io.github.electroheavenvn.zaloxposed.hooks.BaseHook;
 import io.github.electroheavenvn.zaloxposed.utilities.CustomFont;
 import io.github.electroheavenvn.zaloxposed.utilities.Logger;
-import io.github.libxposed.api.XposedInterface;
 import io.github.libxposed.api.XposedModuleInterface;
 
 /**
- * Applies the ARM64 instruction fixes to the host app's native library before
- * that library is loaded.
+ * Patches the host app's ARM64 native library on disk before Zalo loads it.
+ *
+ * <p>The library file is modified directly, so no System.load/Runtime hook is
+ * installed. Hooking those methods would route every library load - including
+ * unrelated ones such as leveldb - through the module class loader and break
+ * their JNI registration.</p>
  *
  * <p>Two library layouts are recognised: the older build documented by
  * {@code tools/patch_native_utils.py} and the 26.11.01 build described by the
- * reference patches. A profile is selected by its config-call instruction, then
- * every site is verified before any byte is written. The signer-failure site is
- * located by its instruction pattern instead of a fixed offset, so it works for
- * both layouts.</p>
- *
- * <p>Everything here is best-effort: unknown layouts, missing instructions and
- * unwritable files all fall back to loading the original library unchanged.</p>
+ * reference patches. The signer-failure site is found by its instruction
+ * pattern instead of a fixed offset, so it works for both layouts.</p>
  */
 public class NativeLibraryPatchHook extends BaseHook
 {
-    private static final String LIB_NAME = "native_utils";
-    private static final String FILE_NAME = "lib" + LIB_NAME + ".so";
+    private static final String FILE_NAME = "libnative_utils.so";
     private static final String KNOWN_SHA256 =
         "dd8f1601ebd5c34c18a8c5993e703916e51cf17ae9fa87caf0445c37283bbbeb";
 
@@ -57,9 +53,7 @@ public class NativeLibraryPatchHook extends BaseHook
     };
 
     private ApplicationInfo applicationInfo;
-    private File patchedFile;
     private boolean prepared;
-    private boolean usable;
     private boolean inPlace;
 
     private static final class Profile
@@ -92,108 +86,36 @@ public class NativeLibraryPatchHook extends BaseHook
     @Override
     public void hook()
     {
-        try
+        // Native libraries may still be extracted while hooks are installed.
+        new Thread(() ->
         {
-            install(System.class.getMethod("loadLibrary", String.class));
-            install(System.class.getMethod("load", String.class));
-            install(Runtime.class.getMethod("loadLibrary", String.class));
-            install(Runtime.class.getMethod("load", String.class));
-            Logger.i("Native library patch hook installed");
-        }
-        catch (Throwable t)
-        {
-            Logger.e("Cannot install native library patch hook: " + t.getMessage());
-        }
-    }
-
-    private void install(Method method)
-    {
-        module.hook(method).intercept(chain ->
-        {
-            Object argument = chain.getArg(0);
-            if (argument instanceof String value)
+            for (int attempt = 0; attempt < 100; attempt++)
             {
-                if (LIB_NAME.equals(value))
-                    return redirectName(chain);
-                if (value.endsWith(FILE_NAME))
-                    return redirectPath(chain, value);
-            }
-            return chain.proceed();
-        });
-    }
-
-    private Object redirectName(XposedInterface.Chain chain) throws Throwable
-    {
-        if (inPlace)
-            return chain.proceed();
-        File patched = prepare(null);
-        if (inPlace || patched == null)
-            return chain.proceed();
-        try
-        {
-            System.load(patched.getAbsolutePath());
-            return null;
-        }
-        catch (Throwable t)
-        {
-            Logger.e("Patched native library failed to load: " + t.getMessage());
-            return chain.proceed();
-        }
-    }
-
-    private Object redirectPath(XposedInterface.Chain chain, String path) throws Throwable
-    {
-        if (inPlace)
-            return chain.proceed();
-        File patched = prepare(path);
-        if (inPlace || patched == null || patched.getAbsolutePath().equals(path))
-            return chain.proceed();
-        try
-        {
-            System.load(patched.getAbsolutePath());
-            return null;
-        }
-        catch (Throwable t)
-        {
-            Logger.e("Patched native library failed to load: " + t.getMessage());
-            return chain.proceed();
-        }
-    }
-
-    /** Prepares the patched copy once. Returns null whenever the patch cannot be applied. */
-    private synchronized File prepare(String knownPath)
-    {
-        if (prepared)
-            return usable ? patchedFile : null;
-        prepared = true;
-
-        try
-        {
-            File source = null;
-            if (knownPath != null && knownPath.endsWith(FILE_NAME))
-            {
-                File known = new File(knownPath);
-                if (known.isFile())
-                    source = known;
-            }
-            if (source == null)
-            {
-                for (File directory : candidateDirectories())
+                if (prepare() != null)
+                    return;
+                try
                 {
-                    File candidate = new File(directory, FILE_NAME);
-                    if (candidate.isFile())
-                    {
-                        source = candidate;
-                        break;
-                    }
+                    Thread.sleep(100L);
+                }
+                catch (InterruptedException e)
+                {
+                    return;
                 }
             }
+        }, "zx-native-patch").start();
+    }
+
+    /** Finds the library and patches it in place. Returns null on any mismatch. */
+    private synchronized File prepare()
+    {
+        if (prepared)
+            return inPlace ? patchedSource : null;
+        try
+        {
+            File source = findSource();
             if (source == null)
-            {
-                Logger.i("Native patch skipped: " + FILE_NAME + " not found");
-                return null;
-            }
-            Logger.i("Native patch source: " + source.getAbsolutePath());
+                return null; // not extracted yet, caller will retry
+            prepared = true;
 
             byte[] original = read(source);
             String digest = sha256(original);
@@ -204,77 +126,61 @@ public class NativeLibraryPatchHook extends BaseHook
             if (patchedBytes == null)
                 return null;
 
-            // Best case: the extracted library is writable, so no load interception is needed.
-            if (source.canWrite())
+            if (!source.canWrite())
             {
-                File temporary = new File(source.getParentFile(), FILE_NAME + ".zx-tmp");
-                if (write(temporary, patchedBytes) && temporary.renameTo(source))
-                {
-                    patchedFile = source;
-                    usable = true;
-                    inPlace = true;
-                    Logger.i("Native patch applied in place: " + source.getAbsolutePath());
-                    return patchedFile;
-                }
+                Logger.i("Native patch skipped: library file is read-only: " + source.getAbsolutePath());
+                return null;
+            }
+            File temporary = new File(source.getParentFile(), FILE_NAME + ".zx-tmp");
+            if (!write(temporary, patchedBytes) || !temporary.renameTo(source))
+            {
                 temporary.delete();
-            }
-
-            // Otherwise keep a patched copy in app-owned storage and redirect loadLibrary to it.
-            Context context = CustomFont.getAppContext();
-            if (context == null)
-            {
-                Logger.i("Native patch skipped: no app context for the patched copy");
+                Logger.i("Native patch skipped: cannot replace " + source.getAbsolutePath());
                 return null;
             }
-            File directory = new File(context.getFilesDir(), "zx-native");
-            if (!directory.isDirectory() && !directory.mkdirs())
-            {
-                Logger.i("Native patch skipped: cannot create " + directory);
-                return null;
-            }
-            File copy = new File(directory, FILE_NAME);
-            if (!write(copy, patchedBytes))
-            {
-                Logger.i("Native patch skipped: cannot write " + copy);
-                return null;
-            }
-            patchedFile = copy;
-            usable = true;
-            Logger.i("Native patch prepared: " + copy.getAbsolutePath());
-            return patchedFile;
+            patchedSource = source;
+            inPlace = true;
+            Logger.i("Native patch applied in place: " + source.getAbsolutePath());
+            return patchedSource;
         }
         catch (Throwable t)
         {
+            prepared = true;
             Logger.e("Native patch failed: " + t.getMessage());
             return null;
         }
     }
 
-    /**
-     * Zalo extracts its libraries to app_native_lib_v2 on some builds, so the
-     * platform's nativeLibraryDir alone is not enough to find the target.
-     */
-    private List<File> candidateDirectories()
+    private File patchedSource;
+
+    /** Zalo uses app_native_lib_v2 on some builds, not just nativeLibraryDir. */
+    private File findSource()
     {
-        List<File> result = new ArrayList<>();
+        List<File> directories = new ArrayList<>();
         if (applicationInfo != null)
         {
             if (applicationInfo.nativeLibraryDir != null)
-                result.add(new File(applicationInfo.nativeLibraryDir));
+                directories.add(new File(applicationInfo.nativeLibraryDir));
             if (applicationInfo.dataDir != null)
-                result.add(new File(applicationInfo.dataDir, "app_native_lib_v2"));
+                directories.add(new File(applicationInfo.dataDir, "app_native_lib_v2"));
         }
         Context context = CustomFont.getAppContext();
         if (context != null)
         {
             String packageName = context.getPackageName();
-            result.add(new File("/data/user/0/" + packageName + "/app_native_lib_v2"));
-            result.add(new File("/data/data/" + packageName + "/app_native_lib_v2"));
+            directories.add(new File("/data/user/0/" + packageName + "/app_native_lib_v2"));
+            directories.add(new File("/data/data/" + packageName + "/app_native_lib_v2"));
         }
-        return result;
+        for (File directory : directories)
+        {
+            File candidate = new File(directory, FILE_NAME);
+            if (candidate.isFile())
+                return candidate;
+        }
+        return null;
     }
 
-    /** Selects a profile, verifies all of its sites, then writes the three fixes. */
+    /** Selects a profile, verifies its sites, then prepares the three fixes. */
     private static byte[] apply(byte[] data)
     {
         if (!isArm64Elf(data))
@@ -326,10 +232,6 @@ public class NativeLibraryPatchHook extends BaseHook
             && (data[18] & 0xff) == 0xb7;
     }
 
-    /**
-     * Locates the unique {@code mov w0, wzr} failure return that follows a signer
-     * check, using the same instruction shape as the reference patches.
-     */
     private static int findSignerFailureOffset(byte[] data)
     {
         List<Integer> matches = new ArrayList<>();
