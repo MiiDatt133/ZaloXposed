@@ -6,11 +6,11 @@
     "fileName": "emoji_0.ttf"
   },
   "fonts": [
-    { "name": "SF Pro Rounded", "path": "font/0.otf", "fileName": "font_0.otf" },
     { "name": "FiraCode Nerd Font Med", "path": "font/0.ttf", "fileName": "font_0.ttf" },
     { "name": "Minecraft Default", "path": "font/1.ttf", "fileName": "font_1.ttf" },
     { "name": "Minecraft Enchanting", "path": "font/2.ttf", "fileName": "font_2.ttf" },
     { "name": "Itim", "path": "font/3.ttf", "fileName": "font_3.ttf" },
-    { "name": "Comfortaa", "path": "font/4.ttf", "fileName": "font_4.ttf" }
+    { "name": "Comfortaa", "path": "font/4.ttf", "fileName": "font_4.ttf" },
+    { "name": ".SF UI Text Condensed Bold", "path": "font/5.ttf", "fileName": "font_5.ttf" }
   ]
 }

@@ -76,6 +76,7 @@ public final class S
         trans.put("fontDownloadStarted", new String[] { "Downloading font…", "Đang tải font…" });
         trans.put("fontDownloadDone", new String[] { "Font downloaded and applied", "Đã tải và áp dụng font" });
         trans.put("fontDownloadFailed", new String[] { "Font download failed", "Tải font thất bại" });
+        trans.put("fontDownloadingTitle", new String[] { "Downloading font…", "Đang tải font…" });
         trans.put("checkUpdatesTitle", new String[] { "Check for updates", "Kiểm tra cập nhật" });
         trans.put("checkUpdatesDesc", new String[] { "Check the latest release and nightly build", "Kiểm tra bản phát hành và bản nightly mới nhất" });
         trans.put("updateCheckTitle", new String[] { "Module updates", "Cập nhật module" });
