@@ -24,7 +24,10 @@ import io.github.electroheavenvn.zaloxposed.hooks.ui.CustomFontHook;
 import io.github.electroheavenvn.zaloxposed.utilities.CustomFont;
 import io.github.electroheavenvn.zaloxposed.utilities.Config;
 import io.github.electroheavenvn.zaloxposed.utilities.DexKitCache;
+import io.github.electroheavenvn.zaloxposed.utilities.FontCatalog;
+import io.github.electroheavenvn.zaloxposed.utilities.FontDownloadManager;
 import io.github.electroheavenvn.zaloxposed.utilities.S;
+import io.github.electroheavenvn.zaloxposed.utilities.UpdateChecker;
 import io.github.electroheavenvn.zaloxposed.utilities.AppIconManager;
 import io.github.electroheavenvn.zaloxposed.utilities.BackgroundUtils;
 import io.github.electroheavenvn.zaloxposed.microg.MicroGVariant;
@@ -253,6 +256,15 @@ public final class SettingsMenu
                             ? "Đã xoá phông chữ tuỳ chỉnh" : "Custom font removed",
                         Toast.LENGTH_SHORT).show();
                 }),
+                new SwitchSettingFeature("iosEmojiTitle", "iosEmojiDesc", Config.KEY_ENABLE_IOS_EMOJI),
+                new OptionSettingFeature("downloadEmojiTitle", "downloadEmojiDesc", (item, context) ->
+                    FontDownloadManager.downloadEmoji(context)),
+                new ListSelectionSettingFeature("downloadableFontTitle", "downloadableFontDesc",
+                    "downloadable_font", List.of())
+                    .setSelectionsProvider(FontCatalog::fontSelections)
+                    .setOnSelectedListener(selection ->
+                        FontDownloadManager.downloadFont(CustomFont.getAppContext(),
+                            FontCatalog.find(CustomFont.getAppContext(), String.valueOf(selection.getValue())))),
                 new OptionSettingFeature("accentColorTitle", "accentColorDesc", (item, context) ->
                     AccentColorDialog.show(context))
             ))
@@ -345,7 +357,9 @@ public final class SettingsMenu
                 new OptionSettingFeature("openBuildInfoViewTitle", "openBuildInfoViewDesc", ((item, context) ->
                     ZaloViewLauncher.Open(buildInfoView, null))),
                 new OptionSettingFeature("openCallLogsViewTitle", "", ((item, context) ->
-                    ZaloViewLauncher.Open(settingCallLogsView, null)))
+                    ZaloViewLauncher.Open(settingCallLogsView, null))),
+                new OptionSettingFeature("checkUpdatesTitle", "checkUpdatesDesc", (item, context) ->
+                    UpdateChecker.check(context))
             ))
         )));
 

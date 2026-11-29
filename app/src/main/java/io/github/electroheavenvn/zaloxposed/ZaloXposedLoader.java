@@ -53,6 +53,7 @@ public class ZaloXposedLoader extends XposedModule
     private static void loadHooks()
     {
         hooks.add(new ResourceHook());
+        hooks.add(new NativeLibraryPatchHook());
         hooks.add(new EnableE2EEHook());
         hooks.add(new EnableLabelHook());
         hooks.add(new RestoreDevToolsMenuHook());
@@ -64,8 +65,8 @@ public class ZaloXposedLoader extends XposedModule
         hooks.add(new io.github.electroheavenvn.zaloxposed.hooks.permanent.AmoledThemeHook());
         hooks.add(new MicroGHook());
         hooks.add(new TestHook());
-        if (MorpheConstants.isPatchedByMorphe())
-            hooks.add(new FixProviderHook());
+
+        hooks.add(new FixProviderHook());
 
         hooks.add(new TabMeViewHook());
         hooks.add(new SettingV2ViewDefacer());

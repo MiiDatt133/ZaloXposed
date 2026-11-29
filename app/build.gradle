@@ -77,5 +77,6 @@ android {
 dependencies {
     implementation libs.dexkit
     implementation libs.smali.dexlib2
+    implementation 'com.github.khushpanchal:Ketch:2.0.6'
     compileOnly("io.github.libxposed:api:102.0.0")
 }

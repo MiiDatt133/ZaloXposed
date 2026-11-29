@@ -260,8 +260,8 @@ public class SettingV2ViewDefacer extends SettingViewsDefacerBase
                 if (actionBar == null)
                     return result;
                 Method setMiddleTitle = actionBar.getClass().getMethod("setMiddleTitle", String.class);
-                String moduleName = MorpheConstants.getModuleName();
-                setMiddleTitle.invoke(actionBar, S.tr("moduleSettingsHeaderTitle", moduleName));
+                String moduleName = MorpheConstants.getModuleName() + " Fork";
+                setMiddleTitle.invoke(actionBar, moduleName);
             }
             catch (Exception t) { Logger.e(t); }
             return result;

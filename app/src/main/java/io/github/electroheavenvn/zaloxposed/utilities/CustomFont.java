@@ -66,9 +66,27 @@ public final class CustomFont
         return null;
     }
 
+    /** File of the downloaded emoji font, when the iOS emoji feature is on. */
+    public static File getEmojiFontFile(Context context)
+    {
+        try
+        {
+            String path = Config.getEmojiFontPath();
+            if (path == null || path.isEmpty())
+                return null;
+            File file = new File(path);
+            return file.isFile() ? file : null;
+        }
+        catch (Throwable t)
+        {
+            Logger.e(t);
+            return null;
+        }
+    }
+
     public static boolean hasFont(Context context)
     {
-        return getFontFile(context) != null;
+        return getFontFile(context) != null || getEmojiFontFile(context) != null;
     }
 
     public static String getDisplayName(Context context)
@@ -89,9 +107,13 @@ public final class CustomFont
     {
         try
         {
-            if (!Config.getCustomFontEnabled())
+            File file;
+            if (Config.getCustomFontEnabled())
+                file = getFontFile(context);
+            else if (Config.getEnableIosEmoji())
+                file = getEmojiFontFile(context);
+            else
                 return null;
-            File file = getFontFile(context);
             if (file == null || !file.isFile())
                 return null;
             String path = file.getAbsolutePath();

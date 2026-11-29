@@ -504,6 +504,31 @@ public final class Config
         set(KEY_CUSTOM_FONT_NAME, value == null ? "" : value);
     }
 
+    public static final String KEY_ENABLE_IOS_EMOJI = "enable_ios_emoji";
+
+    public static boolean getEnableIosEmoji()
+    {
+        return (boolean)get(KEY_ENABLE_IOS_EMOJI, false);
+    }
+
+    public static void setEnableIosEmoji(boolean value)
+    {
+        set(KEY_ENABLE_IOS_EMOJI, value);
+    }
+
+    public static final String KEY_EMOJI_FONT_PATH = "emoji_font_path";
+
+    public static String getEmojiFontPath()
+    {
+        Object value = get(KEY_EMOJI_FONT_PATH, "");
+        return value instanceof String ? (String)value : "";
+    }
+
+    public static void setEmojiFontPath(String value)
+    {
+        set(KEY_EMOJI_FONT_PATH, value == null ? "" : value);
+    }
+
     public static final String KEY_ENABLE_DOWNLOAD = "enable_download";
 
     public static boolean getEnableDownload()
