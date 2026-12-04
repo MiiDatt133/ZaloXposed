@@ -54,7 +54,17 @@ public final class DexKitCache
         while ((line = reader.readLine()) != null)
             content.append(line).append("\n");
         reader.close();
-        cache = new JSONObject(content.toString());
+        try
+        {
+            cache = new JSONObject(content.toString());
+        }
+        catch (JSONException e)
+        {
+            Logger.e("Corrupted DexKit cache, rebuilding: " + e);
+            file.delete();
+            cache = new JSONObject();
+            needsUpdate = true;
+        }
         boolean isZaloUpdated = cache.optInt("version_code", -1) != appVersionCode;
         boolean isModuleUpdated = cache.optInt("module_version_code", -1) != BuildConfig.MODULE_VERSION_CODE;
         if (isZaloUpdated || isModuleUpdated)
@@ -79,9 +89,17 @@ public final class DexKitCache
         cache.put("version_code", Utils.GetAppVersionCode());
         cache.put("module_version_code", BuildConfig.MODULE_VERSION_CODE);
         File file = new File(Utils.GetZaloXposedDir(), "dexkit_cache.json");
-        FileWriter fw = new FileWriter(file);
+        File tmp = new File(file.getAbsolutePath() + ".tmp");
+        FileWriter fw = new FileWriter(tmp);
         fw.write(cache.toString());
+        fw.flush();
         fw.close();
+        if (!tmp.renameTo(file))
+        {
+            file.delete();
+            if (!tmp.renameTo(file))
+                throw new IOException("Cannot replace " + file);
+        }
         needsUpdate = false;
         Logger.d("Saved DexKit cache to " + file.getAbsolutePath());
     }
