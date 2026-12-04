@@ -1119,4 +1119,45 @@ public final class Config
     {
         set(KEY_BG_BLUR, Math.max(0, Math.min(25, value)));
     }
+
+    public static final String KEY_SEND_AS_STICKER = "send_as_sticker";
+
+    public static boolean getSendAsSticker()
+    {
+        return (boolean)get(KEY_SEND_AS_STICKER, false);
+    }
+
+    public static void setSendAsSticker(boolean value)
+    {
+        set(KEY_SEND_AS_STICKER, value);
+    }
+
+    public static final String KEY_BLOCK_GROUP_TYPING = "block_group_typing";
+    public static final String KEY_BLOCK_GROUP_DELIVERY_RECEIPT = "block_group_delivery_receipt";
+    public static final String KEY_CHAT_MARK_AS_READ_BUTTON = "chat_mark_as_read_button";
+    public static final String KEY_OA_MUTE_BY_UID = "oa_mute_by_uid";
+    public static final String KEY_ONLINE_STATE_BRIDGE = "online_state_bridge";
+    public static final String KEY_VIDEO_AD_BLOCK = "video_ad_block";
+    public static final String KEY_ORIGINAL_PHOTO_ENTITLEMENT = "original_photo_entitlement";
+    public static final String KEY_ENABLE_BUG_LOG = "enable_bug_log";
+    public static final String KEY_ENABLE_MOD_TOOLS = "enable_mod_tools";
+    public static final String KEY_ENABLE_SUPER_CARD = "enable_super_card";
+    public static final String KEY_ENABLE_VOICE_DSP = "enable_voice_dsp";
+    public static final String KEY_ENABLE_LIVE_MEDIA = "enable_live_media";
+    public static final String KEY_ENABLE_ZVAULT_LITE = "enable_zvault_lite";
+    public static final String KEY_ENABLE_VIDEO_CALL_VOLUME = "enable_video_call_volume";
+    public static final String KEY_ENABLE_ABOUT_CHANGELOG = "enable_about_changelog";
+    public static final String KEY_ZX_FOLDERS_ENABLED = "zx_folders_enabled";
+    public static final String KEY_ZX_SEARCH_GRID = "zx_search_contacts_grid";
+    public static final String KEY_ZX_GLASS_SCREENS = "zx_glass_screens";
+    public static final String KEY_ZX_CUSTOM_AVATAR = "zx_custom_avatar";
+    public static final String KEY_ZX_TAB_REORDER = "zx_tab_reorder";
+    public static final String KEY_ZX_HIDE_QUICK_HEART = "zx_hide_quick_heart";
+    public static final String KEY_ZX_HIDE_MYCLOUD_ICON = "zx_hide_mycloud_icon";
+    public static final String KEY_ZX_HIDE_OA_ICON = "zx_hide_oa_icon";
+    public static final String KEY_ZX_HIDE_MUTE_ICON = "zx_hide_mute_icon";
+    public static final String KEY_ZX_STRIP_EMOJI = "zx_strip_emoji";
+    public static final String KEY_ZX_NATIVE_RECALL_CONFIRM = "zx_native_recall_confirm";
+    public static final String KEY_ZX_TRUE_BLACK_CALL = "zx_true_black_call";
+    public static final String KEY_CALL_RECORDING_PLUS_AUTO = "call_recording_plus_auto";
 }

@@ -135,6 +135,30 @@ public class ZaloXposedLoader extends XposedModule
         hooks.add(new ConversationProtectionBypassHook());
         hooks.add(new MuteMentionAllHook());
         hooks.add(new PersonalPromotionsHook());
+        hooks.add(new SendAsStickerHook());
+        hooks.add(new GroupTypingHook());
+        hooks.add(new DeliveryReceiptGroupHook());
+        hooks.add(new ChatMarkAsReadButtonHook());
+        hooks.add(new OaMuteHook());
+        hooks.add(new OnlineStateBridgeHook());
+        hooks.add(new VideoAdBlockHook());
+        hooks.add(new OriginalPhotoEntitlementHook());
+        hooks.add(new BugLogHook());
+        hooks.add(new CallRecordingPlusHook());
+        hooks.add(new VideoCallVolumeHook());
+        hooks.add(new SuperCardHook());
+        hooks.add(new VoiceDspHook());
+        hooks.add(new LiveMediaHook());
+        hooks.add(new AboutChangelogHook());
+        hooks.add(new ConversationFoldersHook());
+        hooks.add(new SearchContactsGridHook());
+        hooks.add(new GlassScreensHook());
+        hooks.add(new CustomAvatarHook());
+        hooks.add(new TabReorderHook());
+        hooks.add(new QuickHeartHook());
+        hooks.add(new ChatListIconTweaksHook());
+        hooks.add(new NativeConfirmDialogHook());
+        hooks.add(new TrueBlackCallHook());
     }
 
     @SuppressWarnings("deprecation")

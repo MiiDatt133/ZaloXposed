@@ -148,7 +148,20 @@ public final class SettingsMenu
             )),
             new SettingSubCategory("effectsAndContentSubCategoryTitle", List.of(
                 new SwitchSettingFeature("hideFullscreenEffectsTitle", "hideFullscreenEffectsDesc", Config.KEY_HIDE_FULLSCREEN_EFFECTS),
-                new SwitchSettingFeature("shareHiddenStickerPackTitle", "", Config.KEY_ENABLE_SHARE_HIDDEN_STICKER_PACK)
+                new SwitchSettingFeature("shareHiddenStickerPackTitle", "", Config.KEY_ENABLE_SHARE_HIDDEN_STICKER_PACK),
+                new SwitchSettingFeature("blockGroupTypingTitle", "", Config.KEY_BLOCK_GROUP_TYPING),
+                new SwitchSettingFeature("blockGroupDeliveryTitle", "", Config.KEY_BLOCK_GROUP_DELIVERY_RECEIPT),
+                new SwitchSettingFeature("chatMarkAsReadButtonTitle", "", Config.KEY_CHAT_MARK_AS_READ_BUTTON),
+                new SwitchSettingFeature("oaMuteByUidTitle", "", Config.KEY_OA_MUTE_BY_UID),
+                new SwitchSettingFeature("onlineStateBridgeTitle", "", Config.KEY_ONLINE_STATE_BRIDGE),
+                new SwitchSettingFeature("videoAdBlockTitle", "", Config.KEY_VIDEO_AD_BLOCK),
+                new SwitchSettingFeature("originalPhotoEntitlementTitle", "", Config.KEY_ORIGINAL_PHOTO_ENTITLEMENT),
+                new SwitchSettingFeature("quickHeartTitle", "", Config.KEY_ZX_HIDE_QUICK_HEART),
+                new SwitchSettingFeature("myCloudIconTitle", "", Config.KEY_ZX_HIDE_MYCLOUD_ICON),
+                new SwitchSettingFeature("oaIconTitle", "", Config.KEY_ZX_HIDE_OA_ICON),
+                new SwitchSettingFeature("muteIconTitle", "", Config.KEY_ZX_HIDE_MUTE_ICON),
+                new SwitchSettingFeature("stripEmojiTitle", "", Config.KEY_ZX_STRIP_EMOJI),
+                new SwitchSettingFeature("nativeRecallConfirmTitle", "", Config.KEY_ZX_NATIVE_RECALL_CONFIRM)
             )),
             new SettingSubCategory("mediaQualitySubCategoryTitle", List.of(
                 new SwitchSettingFeature("defaultOriginalQualityTitle", "defaultOriginalQualityDesc", Config.KEY_DEFAULT_ORIGINAL_QUALITY),
@@ -228,6 +241,12 @@ public final class SettingsMenu
                     .setOnSelectedListener(selection -> AppIconManager.select(selection.getValue()))
             )),
             new SettingSubCategory("uiCategoryTitle", List.of(
+                new SwitchSettingFeature("conversationFoldersTitle", "", Config.KEY_ZX_FOLDERS_ENABLED),
+                new SwitchSettingFeature("searchContactsGridTitle", "", Config.KEY_ZX_SEARCH_GRID),
+                new SwitchSettingFeature("glassScreensTitle", "", Config.KEY_ZX_GLASS_SCREENS),
+                new SwitchSettingFeature("customAvatarTitle", "", Config.KEY_ZX_CUSTOM_AVATAR),
+                new SwitchSettingFeature("tabReorderTitle", "", Config.KEY_ZX_TAB_REORDER),
+                new SwitchSettingFeature("trueBlackCallTitle", "", Config.KEY_ZX_TRUE_BLACK_CALL),
                 new SwitchSettingFeature("liquidGlassTabBarTitle", "liquidGlassTabBarDesc", Config.KEY_ENABLE_LIQUID_GLASS_TABBAR),
                 new ListSelectionSettingFeature("liquidGlassThemeTitle", "liquidGlassThemeDesc", Config.KEY_LIQUID_GLASS_THEME, List.of(
                     new ListSelectionSettingFeature.Selection("liquidGlassThemeLight", 0),
@@ -318,7 +337,8 @@ public final class SettingsMenu
             new SettingSubCategory("mediaSavingSubCategoryTitle", List.of(
                 new SwitchSettingFeature("enableHlsDownloadTitle", "", Config.KEY_ENABLE_HLS_DOWNLOAD),
                 new SwitchSettingFeature("enableExtendedMediaSaveTitle", "", Config.KEY_ENABLE_EXTENDED_MEDIA_SAVE),
-                new SwitchSettingFeature("saveStoriesTitle", "", Config.KEY_ENABLE_SAVE_STORIES)
+                new SwitchSettingFeature("saveStoriesTitle", "", Config.KEY_ENABLE_SAVE_STORIES),
+                new SwitchSettingFeature("sendAsStickerTitle", "sendAsStickerDesc", Config.KEY_SEND_AS_STICKER)
             )),
             new SettingSubCategory("notificationsAndConversationsSubCategoryTitle", List.of(
                 new SwitchSettingFeature("notificationMarkReadTitle", "", Config.KEY_ENABLE_NOTIFICATION_MARK_READ),
@@ -348,6 +368,21 @@ public final class SettingsMenu
             )),
             new SettingSubCategory("automationSubCategoryTitle", List.of(
                 new SwitchSettingFeature("botEngineTitle", "", Config.KEY_ENABLE_BOT_ENGINE)
+            ))
+        )));
+        settingItems.add(new SettingCategory("powerToolsCategoryTitle", "powerToolsCategoryDesc", List.of(
+            new SettingSubCategory("toolsSubCategoryTitle", List.of(
+                new SwitchSettingFeature("bugLogTitle", "bugLogDesc", Config.KEY_ENABLE_BUG_LOG),
+                new SwitchSettingFeature("videoCallVolumeTitle", "", Config.KEY_ENABLE_VIDEO_CALL_VOLUME),
+                new SwitchSettingFeature("aboutChangelogTitle", "", Config.KEY_ENABLE_ABOUT_CHANGELOG),
+                new SwitchSettingFeature("callRecordingPlusTitle", "", Config.KEY_CALL_RECORDING_PLUS_AUTO),
+                new SwitchSettingFeature("modToolsTitle", "", Config.KEY_ENABLE_MOD_TOOLS),
+                new OptionSettingFeature("modToolsOpenTitle", "modToolsOpenDesc", (item, context) ->
+                    io.github.electroheavenvn.zaloxposed.hooks.ui.ModToolsHook.show(context)),
+                new SwitchSettingFeature("superCardTitle", "", Config.KEY_ENABLE_SUPER_CARD),
+                new SwitchSettingFeature("voiceDspTitle", "", Config.KEY_ENABLE_VOICE_DSP),
+                new SwitchSettingFeature("liveMediaTitle", "", Config.KEY_ENABLE_LIVE_MEDIA),
+                new SwitchSettingFeature("zVaultLiteTitle", "", Config.KEY_ENABLE_ZVAULT_LITE)
             ))
         )));
         settingItems.add(new SettingCategory("extendedSettingsCategoryTitle", "extendedSettingsCategoryDesc", List.of(
