@@ -186,7 +186,8 @@ public class ZaloXposedLoader extends XposedModule
                     int layoutId = modRes.getIdentifier(name, "layout", modulePkg);
                     if (layoutId == 0)
                     {
-                        System.exit(1);
+                        // Never kill the host process: fall back to the module's own R class.
+                        Logger.e("Custom splash layout not found in module resources, skipping splash");
                         return result;
                     }
                     Context modContext = new ContextThemeWrapper(activity, 0)
