@@ -5,16 +5,11 @@ import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
-import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.TextUtils;
-import android.view.Gravity;
-import android.view.View;
-import android.view.ViewGroup;
 import android.webkit.WebView;
 import android.widget.Button;
-import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -31,7 +26,6 @@ import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
-import java.util.Locale;
 
 import io.github.electroheavenvn.zaloxposed.hooks.BaseHook;
 import io.github.electroheavenvn.zaloxposed.utilities.Config;
@@ -42,54 +36,32 @@ import io.github.electroheavenvn.zaloxposed.utilities.Utils;
  * "Thông Tin" / About screen for the Me tab, ported from the Van Chien {@code AboutInfoUI}
  * smali set at a framework level.
  *
- * <p>Adds a small floating info button to Zalo's main activity; tapping it opens a simple
- * {@link AlertDialog} with contact links and a cached changelog fetched from a JSON API with
- * plain {@link HttpURLConnection}. No new dependency, no Compose, no resource/DEX patching.
+ * <p>Opened from the ZaloXposed settings menu; shows a simple {@link AlertDialog} with
+ * contact links and a cached changelog fetched from a JSON API with plain
+ * {@link HttpURLConnection}. No new dependency, no Compose, no resource/DEX patching.
  * When any anchor or network step fails the hook does nothing (fail-open).</p>
  */
 public class AboutChangelogHook extends BaseHook
 {
-    private static final String MASTER_KEY = "khoa_du_nhat";
     private static final String KEY = "enable_about_changelog";
     private static final String URL_KEY = "about_changelog_url";
-    private static final String DEFAULT_URL = "https://raw.githubusercontent.com/electroheavenvn/ZaloXposed/main/changelog.json";
+    private static final String DEFAULT_URL = "https://raw.githubusercontent.com/soctrungkien/ZaloXposed/main/changelog.json";
     private static final String CACHE_TTL_KEY = "about_changelog_ttl_ms";
     private static final long DEFAULT_TTL_MS = 6L * 60L * 60L * 1000L;
     private static final String FACEBOOK_KEY = "about_facebook_url";
     private static final String TELEGRAM_KEY = "about_telegram_url";
     private static final String DEFAULT_FACEBOOK = "https://www.facebook.com/zaloxposed";
     private static final String DEFAULT_TELEGRAM = "https://t.me/zaloxposed";
-    private static final String BUTTON_TAG = "zaloxposed_about_button";
 
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     @Override
     public void hook() throws Throwable
     {
-        if (!enabled())
-        {
-            Logger.i("About changelog disabled");
-            return;
-        }
-        try
-        {
-            doHook(Activity.class.getDeclaredMethod("onPostCreate", Bundle.class), chain ->
-            {
-                Object result = chain.proceed();
-                try
-                {
-                    if (chain.getThisObject() instanceof Activity)
-                        attach((Activity)chain.getThisObject());
-                }
-                catch (Throwable t) { Logger.e(t); }
-                return result;
-            });
-            Logger.i("About changelog hook installed");
-        }
-        catch (Throwable t)
-        {
-            Logger.e(t);
-        }
+        // The About screen is opened from the ZaloXposed settings menu, so no
+        // floating button or Activity hook is needed. Keeping the entry point
+        // here means the settings item works even when the switch is off.
+        Logger.i("About changelog available from settings");
     }
 
     public static boolean enabled()
@@ -106,42 +78,6 @@ public class AboutChangelogHook extends BaseHook
     }
 
     private static String tr(String vi, String en) { return Utils.IsEnglish() ? en : vi; }
-
-    /** Adds the floating info button once per activity, only on the main tab host. */
-    private static void attach(Activity activity)
-    {
-        try
-        {
-            String name = activity.getClass().getSimpleName().toLowerCase(Locale.US);
-            if (!(name.contains("main") || name.contains("tab") || name.contains("launcher")))
-                return;
-            View host = activity.findViewById(android.R.id.content);
-            if (!(host instanceof ViewGroup))
-                return;
-            ViewGroup root = (ViewGroup)host;
-            if (root.findViewWithTag(BUTTON_TAG) != null)
-                return;
-            Button button = new Button(activity);
-            button.setText(tr("Thông Tin", "About"));
-            button.setTextSize(11f);
-            button.setTag(BUTTON_TAG);
-            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-                Gravity.TOP | Gravity.END);
-            lp.topMargin = 8;
-            lp.rightMargin = 8;
-            button.setLayoutParams(lp);
-            button.setOnClickListener(v ->
-            {
-                try { showAbout(activity); } catch (Throwable t) { Logger.e(t); }
-            });
-            root.addView(button, lp);
-        }
-        catch (Throwable t)
-        {
-            Logger.e(t);
-        }
-    }
 
     /** Public entry point so another hook / the settings menu can open the About screen. */
     public static void showAbout(final Activity activity)

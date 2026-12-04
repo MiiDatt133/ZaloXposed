@@ -162,7 +162,7 @@ public class AntiRecallDeleteChatRowHook extends BaseHook
                     String value = (String) f.get(quote);
                     if (value == null)
                         continue;
-                    if (value.equals("ZaloXposed by ElectroHeavenVN") || value.equals("ZaloMorphe by ElectroHeavenVN"))
+                    if (value.contains("ZaloMorphe") || value.contains("ZaloXposed"))
                     {
                         quoteDisplayNameField = f;
                         count++;

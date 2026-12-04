@@ -25,7 +25,6 @@ import io.github.electroheavenvn.zaloxposed.utilities.Logger;
  */
 public class SearchContactsGridHook extends BaseHook
 {
-    private static final String MASTER_KEY = "khoa_du_nhat";
     private static final String KEY_SEARCH_GRID = "zx_search_contacts_grid";
     private static final int COLUMNS = 5;
     private static final int MAX_CONTACTS = COLUMNS * 2;
@@ -128,7 +127,6 @@ public class SearchContactsGridHook extends BaseHook
         ClassLoader loader = activity.getClassLoader();
         Class<?> gridType = Class.forName("androidx.recyclerview.widget.GridLayoutManager", false, loader);
         Object grid = gridType.getConstructor(int.class, int.class).newInstance(COLUMNS, 1);
-        Class<?> managerType = Class.forName("androidx.recyclerview.widget.k", false, loader);
         Method setLayoutManager = findMethod(recycler.getClass(), "setLayoutManager", 1);
         if (setLayoutManager == null)
             return;

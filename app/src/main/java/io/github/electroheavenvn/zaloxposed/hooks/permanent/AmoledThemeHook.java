@@ -3,7 +3,6 @@ package io.github.electroheavenvn.zaloxposed.hooks.permanent;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.content.res.Resources;
 import android.content.res.TypedArray;
@@ -37,6 +36,7 @@ import java.util.Set;
 import java.util.WeakHashMap;
 
 import io.github.electroheavenvn.zaloxposed.hooks.BaseHook;
+import io.github.electroheavenvn.zaloxposed.utilities.Config;
 import io.github.electroheavenvn.zaloxposed.utilities.CoreUtilityHelper;
 import io.github.electroheavenvn.zaloxposed.utilities.DexKitCache;
 import io.github.electroheavenvn.zaloxposed.utilities.S;
@@ -103,14 +103,9 @@ public class AmoledThemeHook extends BaseHook
     private static Method cslGetColors;
     private static Method cslGetStates;
 
-    private static final String AMOLED_PREFS = "zalo_xposed_amoled";
-    private static final String AMOLED_ENABLED_KEY = "enabled";
     private static final String TOGGLE_TAG = "zalo_xposed_amoled_toggle";
     private static final String THEME_CHANGED_ACTION = "com.zing.zalo.action.ACTION_THEME_CHANGED";
 
-    private static SharedPreferences amoledPrefs;
-    private static boolean amoledEnabled;
-    private static boolean prefsLoaded;
     private static Method refreshThemeMethod;
     private static Constructor<?> themeEventCtor;
     private static Method publishEventMethod;
@@ -207,39 +202,14 @@ public class AmoledThemeHook extends BaseHook
         return isAmoledEnabled() && isDark();
     }
 
-    private static void ensurePrefs()
-    {
-        if (prefsLoaded)
-            return;
-        try
-        {
-            Context ctx = CoreUtilityHelper.GetAppContext();
-            if (ctx != null)
-            {
-                amoledPrefs = ctx.getSharedPreferences(AMOLED_PREFS, Context.MODE_PRIVATE);
-                amoledEnabled = amoledPrefs.getBoolean(AMOLED_ENABLED_KEY, false);
-                prefsLoaded = true;
-            }
-        }
-        catch (Throwable ignored) { }
-    }
-
     private static boolean isAmoledEnabled()
     {
-        ensurePrefs();
-        return prefsLoaded && amoledEnabled;
+        return Config.getAmoledTheme();
     }
 
     private static void setAmoledEnabled(boolean value)
     {
-        ensurePrefs();
-        amoledEnabled = value;
-        try
-        {
-            if (amoledPrefs != null)
-                amoledPrefs.edit().putBoolean(AMOLED_ENABLED_KEY, value).apply();
-        }
-        catch (Throwable ignored) { }
+        Config.set(Config.KEY_AMOLED_THEME, value);
     }
 
     private static boolean isDark()
@@ -396,6 +366,19 @@ public class AmoledThemeHook extends BaseHook
     @Override
     public void installHooks() throws Throwable
     {
+        Config.addOnConfigChangedListener((key, oldValue, newValue) ->
+        {
+            try
+            {
+                if (Config.KEY_AMOLED_THEME.equals(key))
+                {
+                    Context context = CoreUtilityHelper.GetAppContext();
+                    if (context != null)
+                        notifyThemeChanged(context);
+                }
+            }
+            catch (Throwable ignored) { }
+        });
         Class<?> themeController = DexKitCache.GetClass("AmoledTheme_ThemeController", () -> bridge.findClass(FindClass.create()
             .matcher(ClassMatcher.create()
                 .modifiers(Modifier.PUBLIC | Modifier.ABSTRACT)

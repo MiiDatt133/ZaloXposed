@@ -24,7 +24,6 @@ import io.github.electroheavenvn.zaloxposed.utilities.Logger;
  */
 public class TrueBlackCallHook extends BaseHook
 {
-    private static final String MASTER_KEY = "khoa_du_nhat";
     private static final String KEY_TRUE_BLACK_CALL = "zx_true_black_call";
     private static final int TRUE_BLACK = 0xFF000000;
 
@@ -54,7 +53,7 @@ public class TrueBlackCallHook extends BaseHook
             {
                 try
                 {
-                    if (!MASTER_KEY.equals(key) && !KEY_TRUE_BLACK_CALL.equals(key))
+                    if (!KEY_TRUE_BLACK_CALL.equals(key))
                         return;
                     boolean on = enabled();
                     synchronized (SAVED)

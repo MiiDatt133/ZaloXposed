@@ -30,7 +30,7 @@ public class BrandOverrideHook extends BaseHook
 
         String text = input.toString();
         String lower = text.toLowerCase();
-        boolean hasAuthor = lower.contains("electroheavenvn");
+        boolean hasAuthor = false;
         boolean hasMorphe = lower.contains("zalomorphe");
         if (!hasAuthor && !hasMorphe)
             return input;

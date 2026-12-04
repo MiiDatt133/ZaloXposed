@@ -1,14 +1,18 @@
 package io.github.electroheavenvn.zaloxposed.hooks.functional;
 
 import android.app.Application;
+import android.content.Context;
 import android.os.Bundle;
+import android.widget.Toast;
 
+import java.io.File;
 import java.lang.reflect.Method;
 
 import io.github.electroheavenvn.zaloxposed.hooks.BaseHook;
 import io.github.electroheavenvn.zaloxposed.utilities.BugLogStore;
 import io.github.electroheavenvn.zaloxposed.utilities.Config;
 import io.github.electroheavenvn.zaloxposed.utilities.Logger;
+import io.github.electroheavenvn.zaloxposed.utilities.S;
 import io.github.electroheavenvn.zaloxposed.utilities.Utils;
 
 /**
@@ -21,7 +25,6 @@ import io.github.electroheavenvn.zaloxposed.utilities.Utils;
  */
 public class BugLogHook extends BaseHook
 {
-    private static final String MASTER_KEY = "khoa_du_nhat";
     private static final String KEY = "enable_bug_log";
 
     private static final Object INSTALL_LOCK = new Object();
@@ -120,12 +123,30 @@ public class BugLogHook extends BaseHook
     {
         try
         {
-            return enabled() ? BugLogStore.export() : null;
+            return BugLogStore.export();
         }
         catch (Throwable t)
         {
             Logger.e(t);
             return null;
+        }
+    }
+
+    /** Settings entry point: export and report the result to the user. */
+    public static void showExport(Context context)
+    {
+        try
+        {
+            File file = export();
+            String message = file == null
+                ? S.tr("bugLogExportEmpty")
+                : S.tr("bugLogExported", file.getAbsolutePath());
+            Toast.makeText(context, message, Toast.LENGTH_LONG).show();
+        }
+        catch (Throwable t)
+        {
+            Logger.e(t);
+            Toast.makeText(context, S.tr("bugLogExportEmpty"), Toast.LENGTH_SHORT).show();
         }
     }
 }

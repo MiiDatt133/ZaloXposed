@@ -97,6 +97,8 @@ public class SendAsStickerHook extends BaseHook
     {
         try
         {
+            if (!Boolean.TRUE.equals(Config.get(Config.KEY_SEND_AS_STICKER, false)))
+                return;
             ViewGroup root = activity.findViewById(android.R.id.content);
             if (root == null || root.findViewWithTag(TAG_BUTTON) != null)
                 return;

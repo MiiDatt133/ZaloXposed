@@ -1140,7 +1140,6 @@ public final class Config
     public static final String KEY_VIDEO_AD_BLOCK = "video_ad_block";
     public static final String KEY_ORIGINAL_PHOTO_ENTITLEMENT = "original_photo_entitlement";
     public static final String KEY_ENABLE_BUG_LOG = "enable_bug_log";
-    public static final String KEY_ENABLE_MOD_TOOLS = "enable_mod_tools";
     public static final String KEY_ENABLE_SUPER_CARD = "enable_super_card";
     public static final String KEY_ENABLE_VOICE_DSP = "enable_voice_dsp";
     public static final String KEY_ENABLE_LIVE_MEDIA = "enable_live_media";
@@ -1160,4 +1159,17 @@ public final class Config
     public static final String KEY_ZX_NATIVE_RECALL_CONFIRM = "zx_native_recall_confirm";
     public static final String KEY_ZX_TRUE_BLACK_CALL = "zx_true_black_call";
     public static final String KEY_CALL_RECORDING_PLUS_AUTO = "call_recording_plus_auto";
+    public static final String KEY_CALL_RECORDING_PLUS_AUTOSTART = "call_recording_plus_autostart";
+    public static final String KEY_CALL_RECORDING_PLUS_AUTO_VOICE = "call_recording_plus_auto_voice";
+    public static final String KEY_CALL_RECORDING_PLUS_AUTO_VIDEO = "call_recording_plus_auto_video";
+    public static final String KEY_CALL_RECORDING_PLUS_AUTO_INCOMING = "call_recording_plus_auto_incoming";
+    public static final String KEY_CALL_RECORDING_PLUS_AUTO_OUTGOING = "call_recording_plus_auto_outgoing";
+    public static final String KEY_CALL_RECORDING_PLUS_BUTTON = "call_recording_plus_button";
+    public static final String KEY_CALL_RECORDING_PLUS_PROGRESS = "call_recording_plus_progress";
+    public static final String KEY_CALL_RECORDING_PLUS_VIDEO = "call_recording_plus_video";
+    public static final String KEY_CALL_RECORDING_PLUS_AUTOSEND = "call_recording_plus_autosend";
+    public static final String KEY_CALL_RECORDING_PLUS_DELETE_AFTER_SEND = "call_recording_plus_delete_after_send";
+    public static final String KEY_VOICE_DSP_GAIN = "voice_dsp_gain";
+    public static final String KEY_VOICE_DSP_EQ = "voice_dsp_eq";
+    public static final String KEY_VOICE_DSP_PITCH = "voice_dsp_pitch";
 }

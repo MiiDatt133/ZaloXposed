@@ -26,7 +26,6 @@ import io.github.electroheavenvn.zaloxposed.utilities.Logger;
  */
 public class ChatListIconTweaksHook extends BaseHook
 {
-    private static final String MASTER_KEY = "khoa_du_nhat";
     private static final String KEY_HIDE_MY_CLOUD = "zx_hide_mycloud_icon";
     private static final String KEY_HIDE_OA = "zx_hide_oa_icon";
     private static final String KEY_HIDE_MUTE = "zx_hide_mute_icon";
@@ -54,7 +53,7 @@ public class ChatListIconTweaksHook extends BaseHook
             {
                 try
                 {
-                    if (MASTER_KEY.equals(key) && !masterEnabled())
+                    if (!anyFeature())
                         restoreAll();
                 }
                 catch (Throwable t) { Logger.e(t); }

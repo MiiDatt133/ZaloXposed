@@ -12,7 +12,8 @@ import java.util.Locale;
  *
  * <p>All persisted values live in the ordinary {@link Config} store; this class
  * never adds a key to Config.java itself. The master switch of the whole port
- * is {@link #KEY_MASTER} ({@code khoa_du_nhat}), which defaults to OFF.</p>
+ * is {@code call_recording_plus_auto} (the "Advanced call recording" setting),
+ * which defaults to OFF.</p>
  */
 public final class RecordingCodecs
 {
@@ -21,7 +22,7 @@ public final class RecordingCodecs
     // ---- config keys (declared here only; Config.java is untouched) ----
 
     /** Master gate of every advanced call-recording feature. */
-    public static final String KEY_MASTER = "khoa_du_nhat";
+    public static final String KEY_MASTER = "call_recording_plus_auto";
 
     public static final String KEY_AUDIO_CODEC = "call_codec_audio";          // aac | opus
     public static final String KEY_AAC_KBPS = "call_codec_aac_kbps";         // 32..128
@@ -224,7 +225,7 @@ public final class RecordingCodecs
 
     // ---- Config-backed accessors ----
 
-    /** True only when the master gate is on; every caller must check this first. */
+    /** Master switch exposed as "Advanced call recording" in settings. */
     public static boolean isMasterEnabled()
     {
         return Boolean.TRUE.equals(Config.get(KEY_MASTER, false));

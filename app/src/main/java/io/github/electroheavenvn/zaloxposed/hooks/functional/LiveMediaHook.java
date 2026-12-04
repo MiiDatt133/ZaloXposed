@@ -1,5 +1,12 @@
 package io.github.electroheavenvn.zaloxposed.hooks.functional;
 
+import android.app.AlertDialog;
+import android.content.Context;
+import android.text.InputType;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.Toast;
+
 import org.json.JSONObject;
 import org.luckypray.dexkit.query.FindMethod;
 import org.luckypray.dexkit.query.enums.StringMatchType;
@@ -27,7 +34,6 @@ import io.github.electroheavenvn.zaloxposed.utilities.Utils;
  */
 public class LiveMediaHook extends BaseHook
 {
-    private static final String MASTER_KEY = "khoa_du_nhat";
     private static final String KEY = "enable_live_media";
     private static final String ACTION = "chat.video.live.msg";
     private static final String TARGET_KEY = "live_media_target_url";
@@ -88,6 +94,53 @@ public class LiveMediaHook extends BaseHook
     }
 
     private static String tr(String vi, String en) { return Utils.IsEnglish() ? en : vi; }
+
+    /** Settings entry point: asks for a target URL and sends one live card. */
+    public static void showSendDialog(Context context)
+    {
+        try
+        {
+            if (!enabled())
+            {
+                Toast.makeText(context, tr("Bật tính năng trước", "Enable the feature first"),
+                    Toast.LENGTH_SHORT).show();
+                return;
+            }
+            LinearLayout box = new LinearLayout(context);
+            box.setOrientation(LinearLayout.VERTICAL);
+            int pad = Math.round(16 * context.getResources().getDisplayMetrics().density);
+            box.setPadding(pad, pad, pad, pad);
+
+            EditText url = new EditText(context);
+            url.setHint("https://zalo.me/live");
+            url.setInputType(InputType.TYPE_TEXT_VARIATION_URI);
+            url.setText(strConfig(TARGET_KEY, DEFAULT_TARGET));
+            box.addView(url);
+
+            EditText desc = new EditText(context);
+            desc.setHint(tr("Mô tả", "Description"));
+            desc.setText(strConfig(DESC_KEY, tr("Video trực tiếp", "Live video")));
+            box.addView(desc);
+
+            new AlertDialog.Builder(context)
+                .setTitle(tr("Gửi thẻ video trực tiếp", "Send live card"))
+                .setView(box)
+                .setPositiveButton(tr("Gửi", "Send"), (d, w) ->
+                {
+                    boolean ok = sendLiveMessage(url.getText().toString().trim(),
+                        desc.getText().toString().trim());
+                    Toast.makeText(context, ok ? tr("Đã chuyển thẻ video cho Zalo", "Live card handed to Zalo")
+                        : tr("Bản Zalo này không có hàm gửi thẻ video", "No live-card sender found on this build"),
+                        Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton(tr("Hủy", "Cancel"), null)
+                .show();
+        }
+        catch (Throwable t)
+        {
+            Logger.e(t);
+        }
+    }
 
     /** Sends one live card with the configured target URL. */
     public static boolean sendLiveMessage(String url, String description)

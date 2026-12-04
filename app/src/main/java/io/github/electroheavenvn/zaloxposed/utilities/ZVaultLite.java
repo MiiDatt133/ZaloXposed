@@ -35,7 +35,6 @@ public final class ZVaultLite
 {
     private ZVaultLite() { }
 
-    private static final String MASTER_KEY = "khoa_du_nhat";
     private static final String KEY = "enable_zvault_lite";
     private static final String KEY_FILE = "vault.key";
     private static final String STORE_FILE = "vault.json";

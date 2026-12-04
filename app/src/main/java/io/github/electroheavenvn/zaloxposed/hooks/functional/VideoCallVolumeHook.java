@@ -34,7 +34,6 @@ import io.github.electroheavenvn.zaloxposed.utilities.Logger;
  */
 public class VideoCallVolumeHook extends BaseHook
 {
-    private static final String MASTER_KEY = "khoa_du_nhat";
     private static final String KEY = "enable_video_call_volume";
     private static final String PEER_JNI = "com.vng.zing.vn.zrtc.PeerJNI";
     private static final long FIRST_DELAY_MS = 800L;

@@ -91,9 +91,6 @@ public final class S
         trans.put("originalPhotoEntitlementTitle", new String[] { "Force original photo quality", "Ưu tiên ảnh gốc (26.11.01)" });
         trans.put("bugLogTitle", new String[] { "Bug log", "Nhật ký lỗi" });
         trans.put("bugLogDesc", new String[] { "Keep a rotating log and export crash reports", "Lưu log xoay vòng và xuất báo cáo lỗi" });
-        trans.put("modToolsTitle", new String[] { "MOD tools", "Công cụ MOD" });
-        trans.put("modToolsOpenTitle", new String[] { "Open MOD tools", "Mở công cụ MOD" });
-        trans.put("modToolsOpenDesc", new String[] { "Font, role, TTL, seen/typing and bot shortcuts", "Phông chữ, vai trò, TTL, đã xem/đang nhập và bot" });
         trans.put("superCardTitle", new String[] { "Zinstant card tools", "Công cụ thẻ Zinstant" });
         trans.put("voiceDspTitle", new String[] { "Voice DSP", "Xử lý giọng nói" });
         trans.put("liveMediaTitle", new String[] { "Live media cards", "Thẻ media trực tiếp" });
@@ -362,6 +359,48 @@ public final class S
         trans.put("ringtoneFilesFailed", new String[] { "No valid audio file selected", "Không có tệp âm thanh hợp lệ nào được chọn" });
         trans.put("ringtoneFileCount", new String[] { "Saved %d ringtone files", "Đã lưu %d tệp nhạc chuông" });
         trans.put("ringtoneFileCountEmpty", new String[] { "Saved 0 ringtone files", "Đã lưu 0 tệp nhạc chuông" });
+
+        trans.put("saveAvatarTitle", new String[] { "Save profile avatars", "Lưu ảnh đại diện" });
+        trans.put("saveCoverTitle", new String[] { "Save profile covers", "Lưu ảnh bìa" });
+        trans.put("pickCustomAvatarTitle", new String[] { "Choose custom avatar", "Chọn ảnh đại diện tuỳ chỉnh" });
+        trans.put("pickCustomAvatarDesc", new String[] { "Pick an image or GIF to use for all avatars", "Chọn ảnh hoặc GIF để dùng cho mọi ảnh đại diện" });
+        trans.put("customAvatarPicked", new String[] { "Custom avatar saved", "Đã lưu ảnh đại diện tuỳ chỉnh" });
+        trans.put("customAvatarPickFailed", new String[] { "Could not read the selected image", "Không đọc được ảnh đã chọn" });
+
+        trans.put("exportBugLogTitle", new String[] { "Export bug log", "Xuất nhật ký lỗi" });
+        trans.put("exportBugLogDesc", new String[] { "Write recorded crashes and breadcrumbs to ZaloXposed/buglog", "Ghi lỗi và nhật ký vào ZaloXposed/buglog" });
+        trans.put("bugLogExported", new String[] { "Bug log exported to %s", "Đã xuất nhật ký lỗi tới %s" });
+        trans.put("bugLogExportEmpty", new String[] { "No bug log entries to export", "Không có nhật ký lỗi để xuất" });
+
+        trans.put("callRecPlusAutoTitle", new String[] { "Auto-record calls", "Tự động ghi âm cuộc gọi" });
+        trans.put("callRecPlusVoiceTitle", new String[] { "Record voice calls", "Ghi âm cuộc gọi thoại" });
+        trans.put("callRecPlusVideoTitle", new String[] { "Record video calls", "Ghi âm cuộc gọi video" });
+        trans.put("callRecPlusIncomingTitle", new String[] { "Record incoming calls", "Ghi âm cuộc gọi đến" });
+        trans.put("callRecPlusOutgoingTitle", new String[] { "Record outgoing calls", "Ghi âm cuộc gọi đi" });
+        trans.put("callRecPlusButtonTitle", new String[] { "Show manual REC button", "Hiện nút ghi âm thủ công" });
+        trans.put("callRecPlusProgressTitle", new String[] { "Show recording progress", "Hiện tiến trình ghi âm" });
+        trans.put("callRecPlusVideoRecordTitle", new String[] { "Record video track", "Ghi cả hình ảnh" });
+        trans.put("callRecPlusAutoSendTitle", new String[] { "Auto-send after call", "Tự gửi sau cuộc gọi" });
+        trans.put("callRecPlusDeleteAfterSendTitle", new String[] { "Delete file after sending", "Xoá tệp sau khi gửi" });
+
+        trans.put("voiceDspGainTitle", new String[] { "Voice gain", "Độ khuếch đại giọng" });
+        trans.put("voiceDspEqTitle", new String[] { "Voice tone", "Tông giọng" });
+        trans.put("voiceDspPitchTitle", new String[] { "Voice pitch", "Cao độ giọng" });
+        trans.put("voiceDspFlat", new String[] { "Neutral", "Trung tính" });
+        trans.put("voiceDspLoud", new String[] { "Loud", "To" });
+        trans.put("voiceDspSoft", new String[] { "Soft", "Nhỏ" });
+
+        trans.put("zVaultOpenTitle", new String[] { "Open local vault", "Mở kho mã hoá cục bộ" });
+        trans.put("zVaultOpenDesc", new String[] { "Encrypted notes stored only on this device", "Ghi chú mã hoá chỉ lưu trên máy này" });
+        trans.put("liveMediaSendTitle", new String[] { "Send live card", "Gửi thẻ video trực tiếp" });
+        trans.put("liveMediaSendDesc", new String[] { "Build and send a live-video card", "Tạo và gửi thẻ video trực tiếp" });
+        trans.put("superCardSendTitle", new String[] { "Send Zinstant card", "Gửi siêu thẻ Zinstant" });
+        trans.put("superCardSendDesc", new String[] { "Pick and send a Zinstant card", "Chọn và gửi một siêu thẻ" });
+        trans.put("liveMediaSent", new String[] { "Live card handed to Zalo", "Đã chuyển thẻ video cho Zalo" });
+        trans.put("liveMediaFailed", new String[] { "No live-card sender found on this build", "Bản Zalo này không có hàm gửi thẻ video" });
+        trans.put("aboutOpenTitle", new String[] { "About & changelog", "Thông tin & nhật ký" });
+        trans.put("aboutOpenDesc", new String[] { "Version, support links and changelog", "Phiên bản, liên kết hỗ trợ và nhật ký" });
+        trans.put("settingSavedHint", new String[] { "Saved. Restart Zalo if the change does not apply.", "Đã lưu. Khởi động lại Zalo nếu thay đổi chưa áp dụng." });
     }
 
     public static String tr(String key)

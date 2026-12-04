@@ -19,8 +19,14 @@ import io.github.electroheavenvn.zaloxposed.hooks.functional.ConfigImportExportH
 import io.github.electroheavenvn.zaloxposed.hooks.functional.CustomCallRingtoneHook;
 import io.github.electroheavenvn.zaloxposed.hooks.ui.AccentColorDialog;
 import io.github.electroheavenvn.zaloxposed.hooks.ui.CallRecordingsDialog;
+import io.github.electroheavenvn.zaloxposed.hooks.ui.CustomAvatarHook;
 import io.github.electroheavenvn.zaloxposed.hooks.ui.CustomBackgroundHook;
 import io.github.electroheavenvn.zaloxposed.hooks.ui.CustomFontHook;
+import io.github.electroheavenvn.zaloxposed.hooks.ui.ZVaultDialog;
+import io.github.electroheavenvn.zaloxposed.hooks.functional.BugLogHook;
+import io.github.electroheavenvn.zaloxposed.hooks.functional.LiveMediaHook;
+import io.github.electroheavenvn.zaloxposed.hooks.functional.SuperCardHook;
+import io.github.electroheavenvn.zaloxposed.hooks.ui.AboutChangelogHook;
 import io.github.electroheavenvn.zaloxposed.utilities.CustomFont;
 import io.github.electroheavenvn.zaloxposed.utilities.Config;
 import io.github.electroheavenvn.zaloxposed.utilities.DexKitCache;
@@ -245,6 +251,8 @@ public final class SettingsMenu
                 new SwitchSettingFeature("searchContactsGridTitle", "", Config.KEY_ZX_SEARCH_GRID),
                 new SwitchSettingFeature("glassScreensTitle", "", Config.KEY_ZX_GLASS_SCREENS),
                 new SwitchSettingFeature("customAvatarTitle", "", Config.KEY_ZX_CUSTOM_AVATAR),
+                new OptionSettingFeature("pickCustomAvatarTitle", "pickCustomAvatarDesc", (item, context) ->
+                    CustomAvatarHook.PickImage(context)),
                 new SwitchSettingFeature("tabReorderTitle", "", Config.KEY_ZX_TAB_REORDER),
                 new SwitchSettingFeature("trueBlackCallTitle", "", Config.KEY_ZX_TRUE_BLACK_CALL),
                 new SwitchSettingFeature("liquidGlassTabBarTitle", "liquidGlassTabBarDesc", Config.KEY_ENABLE_LIQUID_GLASS_TABBAR),
@@ -290,6 +298,8 @@ public final class SettingsMenu
         )));
         settingItems.add(new SettingCategory("profileCategoryTitle", "profileCategoryDesc", List.of(
             new SettingSubCategory("profileSubCategoryTitle", List.of(
+                new SwitchSettingFeature("saveAvatarTitle", "", Config.KEY_ENABLE_AVATAR_SAVING),
+                new SwitchSettingFeature("saveCoverTitle", "", Config.KEY_ENABLE_COVER_SAVING),
                 new SwitchSettingFeature("restoreProfileMusicTitle", "restoreProfileMusicDesc", Config.KEY_RESTORE_PROFILE_MUSIC)
             ))
         )));
@@ -373,16 +383,59 @@ public final class SettingsMenu
         settingItems.add(new SettingCategory("powerToolsCategoryTitle", "powerToolsCategoryDesc", List.of(
             new SettingSubCategory("toolsSubCategoryTitle", List.of(
                 new SwitchSettingFeature("bugLogTitle", "bugLogDesc", Config.KEY_ENABLE_BUG_LOG),
-                new SwitchSettingFeature("videoCallVolumeTitle", "", Config.KEY_ENABLE_VIDEO_CALL_VOLUME),
-                new SwitchSettingFeature("aboutChangelogTitle", "", Config.KEY_ENABLE_ABOUT_CHANGELOG),
-                new SwitchSettingFeature("callRecordingPlusTitle", "", Config.KEY_CALL_RECORDING_PLUS_AUTO),
-                new SwitchSettingFeature("modToolsTitle", "", Config.KEY_ENABLE_MOD_TOOLS),
-                new OptionSettingFeature("modToolsOpenTitle", "modToolsOpenDesc", (item, context) ->
-                    io.github.electroheavenvn.zaloxposed.hooks.ui.ModToolsHook.show(context)),
+                new OptionSettingFeature("exportBugLogTitle", "exportBugLogDesc", (item, context) ->
+                    BugLogHook.showExport(context)),
+                new OptionSettingFeature("aboutOpenTitle", "aboutOpenDesc", (item, context) ->
+                {
+                    if (context instanceof Activity activity)
+                        AboutChangelogHook.showAbout(activity);
+                }),
+                new SwitchSettingFeature("zVaultLiteTitle", "", Config.KEY_ENABLE_ZVAULT_LITE),
+                new OptionSettingFeature("zVaultOpenTitle", "zVaultOpenDesc", (item, context) ->
+                    ZVaultDialog.show(context)),
                 new SwitchSettingFeature("superCardTitle", "", Config.KEY_ENABLE_SUPER_CARD),
+                new OptionSettingFeature("superCardSendTitle", "superCardSendDesc", (item, context) ->
+                    SuperCardHook.showDialog(context)),
+                new SwitchSettingFeature("videoCallVolumeTitle", "", Config.KEY_ENABLE_VIDEO_CALL_VOLUME)
+            )),
+            new SettingSubCategory("callRecordingPlusTitle", List.of(
+                new SwitchSettingFeature("callRecordingPlusTitle", "", Config.KEY_CALL_RECORDING_PLUS_AUTO),
+                new SwitchSettingFeature("callRecPlusAutoTitle", "", Config.KEY_CALL_RECORDING_PLUS_AUTOSTART),
+                new SwitchSettingFeature("callRecPlusVoiceTitle", "", Config.KEY_CALL_RECORDING_PLUS_AUTO_VOICE),
+                new SwitchSettingFeature("callRecPlusVideoTitle", "", Config.KEY_CALL_RECORDING_PLUS_AUTO_VIDEO),
+                new SwitchSettingFeature("callRecPlusIncomingTitle", "", Config.KEY_CALL_RECORDING_PLUS_AUTO_INCOMING),
+                new SwitchSettingFeature("callRecPlusOutgoingTitle", "", Config.KEY_CALL_RECORDING_PLUS_AUTO_OUTGOING),
+                new SwitchSettingFeature("callRecPlusButtonTitle", "", Config.KEY_CALL_RECORDING_PLUS_BUTTON),
+                new SwitchSettingFeature("callRecPlusProgressTitle", "", Config.KEY_CALL_RECORDING_PLUS_PROGRESS),
+                new SwitchSettingFeature("callRecPlusVideoRecordTitle", "", Config.KEY_CALL_RECORDING_PLUS_VIDEO),
+                new SwitchSettingFeature("callRecPlusAutoSendTitle", "", Config.KEY_CALL_RECORDING_PLUS_AUTOSEND),
+                new SwitchSettingFeature("callRecPlusDeleteAfterSendTitle", "", Config.KEY_CALL_RECORDING_PLUS_DELETE_AFTER_SEND)
+            )),
+            new SettingSubCategory("voiceDspTitle", List.of(
                 new SwitchSettingFeature("voiceDspTitle", "", Config.KEY_ENABLE_VOICE_DSP),
+                new ListSelectionSettingFeature("voiceDspGainTitle", "", Config.KEY_VOICE_DSP_GAIN, List.of(
+                    new ListSelectionSettingFeature.Selection("1.0x", 1.0, true),
+                    new ListSelectionSettingFeature.Selection("1.5x", 1.5, true),
+                    new ListSelectionSettingFeature.Selection("2.0x", 2.0, true),
+                    new ListSelectionSettingFeature.Selection("0.5x", 0.5, true)
+                )),
+                new ListSelectionSettingFeature("voiceDspEqTitle", "", Config.KEY_VOICE_DSP_EQ, List.of(
+                    new ListSelectionSettingFeature.Selection("voiceDspFlat", 0.0),
+                    new ListSelectionSettingFeature.Selection("voiceDspLoud", 1.0),
+                    new ListSelectionSettingFeature.Selection("voiceDspSoft", -1.0)
+                )),
+                new ListSelectionSettingFeature("voiceDspPitchTitle", "", Config.KEY_VOICE_DSP_PITCH, List.of(
+                    new ListSelectionSettingFeature.Selection("1.0x", 1.0, true),
+                    new ListSelectionSettingFeature.Selection("1.1x", 1.1, true),
+                    new ListSelectionSettingFeature.Selection("0.9x", 0.9, true),
+                    new ListSelectionSettingFeature.Selection("1.2x", 1.2, true),
+                    new ListSelectionSettingFeature.Selection("0.8x", 0.8, true)
+                ))
+            )),
+            new SettingSubCategory("liveMediaTitle", List.of(
                 new SwitchSettingFeature("liveMediaTitle", "", Config.KEY_ENABLE_LIVE_MEDIA),
-                new SwitchSettingFeature("zVaultLiteTitle", "", Config.KEY_ENABLE_ZVAULT_LITE)
+                new OptionSettingFeature("liveMediaSendTitle", "liveMediaSendDesc", (item, context) ->
+                    LiveMediaHook.showSendDialog(context))
             ))
         )));
         settingItems.add(new SettingCategory("extendedSettingsCategoryTitle", "extendedSettingsCategoryDesc", List.of(

@@ -1,6 +1,9 @@
 package io.github.electroheavenvn.zaloxposed.settingsmenu;
 
+import android.widget.Toast;
+
 import io.github.electroheavenvn.zaloxposed.utilities.Config;
+import io.github.electroheavenvn.zaloxposed.utilities.S;
 
 public class BooleanSettingFeature extends SettingFeature
 {
@@ -17,6 +20,8 @@ public class BooleanSettingFeature extends SettingFeature
         setOnCheckedChangedListener((item, context, value) -> {
             Config.set(configKey, value);
             currentState = value;
+            if (context != null)
+                Toast.makeText(context, S.tr("settingSavedHint"), Toast.LENGTH_SHORT).show();
         });
     }
 }

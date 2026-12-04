@@ -70,7 +70,8 @@ import io.github.electroheavenvn.zaloxposed.utilities.Utils;
 /**
  * Advanced 1-1 call recording, as a non-invasive addition to {@link CallRecordingHook}.
  *
- * <p>Everything is gated by {@code Config.get("khoa_du_nhat", false)} and is OFF by default.
+ * <p>Everything is gated by the "Advanced call recording" switch
+ * ({@code call_recording_plus_auto}) and is OFF by default.
  * Anchors (Zalo 26.11.01: PeerJNI, the ZaloVoipCallback lifecycle methods, ZmInCallActivity and
  * org.webrtc.TextureViewRenderer.renderFrame) are resolved through reflection / DexKitCache;
  * a missing anchor only disables the corresponding sub-feature and never crashes Zalo.</p>
@@ -85,7 +86,7 @@ public class CallRecordingPlusHook extends BaseHook
     private static final String TAG = "CallRecordingPlus";
 
     // Toggles (string keys only; Config.java is not modified).
-    private static final String KEY_AUTO = "call_recording_plus_auto";
+    private static final String KEY_AUTO = "call_recording_plus_autostart";
     private static final String KEY_AUTO_VOICE = "call_recording_plus_auto_voice";
     private static final String KEY_AUTO_VIDEO = "call_recording_plus_auto_video";
     private static final String KEY_AUTO_INCOMING = "call_recording_plus_auto_incoming";
@@ -180,7 +181,7 @@ public class CallRecordingPlusHook extends BaseHook
     {
         if (!RecordingCodecs.isMasterEnabled())
         {
-            Logger.i("CallRecordingPlus disabled (khoa_du_nhat off)");
+            Logger.i("CallRecordingPlus disabled (call_recording_plus_auto off)");
             return;
         }
         try
@@ -694,16 +695,12 @@ public class CallRecordingPlusHook extends BaseHook
 
     private static boolean autoRecordsThisCall()
     {
-        boolean voice = bool(KEY_AUTO_VOICE, true);
-        boolean video = bool(KEY_AUTO_VIDEO, true);
-        if (voice && video)
-            return true;
-        if (!voice && !video)
-            return false;
         if (!bool(outgoing ? KEY_AUTO_OUTGOING : KEY_AUTO_INCOMING, true))
             return false;
         Boolean isVideo = isVideoCall();
-        return isVideo != null && (isVideo ? video : voice);
+        if (isVideo == null)
+            return false;
+        return isVideo ? bool(KEY_AUTO_VIDEO, true) : bool(KEY_AUTO_VOICE, true);
     }
 
     public static boolean isRecording()

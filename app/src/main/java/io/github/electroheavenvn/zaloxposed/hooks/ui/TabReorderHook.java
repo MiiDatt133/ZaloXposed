@@ -31,7 +31,6 @@ import io.github.electroheavenvn.zaloxposed.utilities.Logger;
  */
 public class TabReorderHook extends BaseHook
 {
-    private static final String MASTER_KEY = "khoa_du_nhat";
     private static final String KEY_TAB_REORDER = "zx_tab_reorder";
     private static final String KEY_TAB_ORDER = "zx_tab_order";
     private static final String KEY_TAB_FIRST = "zx_tab_first";

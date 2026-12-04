@@ -33,7 +33,6 @@ import io.github.electroheavenvn.zaloxposed.utilities.Utils;
  */
 public class NativeConfirmDialogHook extends BaseHook
 {
-    private static final String MASTER_KEY = "khoa_du_nhat";
     private static final String KEY_NATIVE_RECALL_CONFIRM = "zx_native_recall_confirm";
     private static final String WRAPPED_TAG = "zx_recall_confirm_done";
 
@@ -143,12 +142,19 @@ public class NativeConfirmDialogHook extends BaseHook
     {
         try
         {
-            Field field = View.class.getDeclaredField("mOnClickListener");
-            field.setAccessible(true);
-            Object original = field.get(view);
+            // On modern Android the click listener lives in View.mListenerInfo,
+            // not in a direct View field, so resolve it through the info object.
+            Field infoField = View.class.getDeclaredField("mListenerInfo");
+            infoField.setAccessible(true);
+            Object info = infoField.get(view);
+            if (info == null)
+                return;
+            Field listenerField = info.getClass().getDeclaredField("mOnClickListener");
+            listenerField.setAccessible(true);
+            Object original = listenerField.get(info);
             if (!(original instanceof View.OnClickListener previous))
                 return;
-            field.set(view, (View.OnClickListener) clicked ->
+            listenerField.set(info, (View.OnClickListener) clicked ->
             {
                 if (!enabled())
                 {
@@ -185,8 +191,9 @@ public class NativeConfirmDialogHook extends BaseHook
 
         try
         {
-            Class<?> builderClass = Class.forName("w70.e0");
-            Class<?> listenerClass = Class.forName("k92.g");
+            ClassLoader hostLoader = context.getClassLoader();
+            Class<?> builderClass = Class.forName("w70.e0", false, hostLoader);
+            Class<?> listenerClass = Class.forName("k92.g", false, hostLoader);
             Context activity = resolveActivity(context);
             if (!(activity instanceof Activity host) || host.isFinishing() || host.isDestroyed())
                 return;

@@ -1,14 +1,9 @@
 package io.github.electroheavenvn.zaloxposed.hooks.functional;
 
-import android.app.Activity;
-import android.os.Bundle;
-import android.view.Gravity;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.Button;
-import android.widget.FrameLayout;
-import android.widget.HorizontalScrollView;
+import android.app.AlertDialog;
+import android.content.Context;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.Toast;
 
 import org.json.JSONObject;
@@ -20,7 +15,6 @@ import org.luckypray.dexkit.result.MethodData;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import java.util.List;
-import java.util.Locale;
 
 import io.github.electroheavenvn.zaloxposed.hooks.BaseHook;
 import io.github.electroheavenvn.zaloxposed.utilities.Config;
@@ -32,18 +26,16 @@ import io.github.electroheavenvn.zaloxposed.utilities.Utils;
  *
  * <p>The original smali injects cards deep inside Zalo's chat view hierarchy and talks to
  * obfuscated local-DB adapters. Those anchors are build-specific, so this class deliberately
- * stays at a framework level: it offers a small card bar on the main activity and each card
- * builds the same logical payload (bank / friend / reaction / ZCloud / join group / ZStyle /
- * card) before asking Zalo's own Zinstant sender to send it through reflection.</p>
+ * stays at a framework level: a picker in the ZaloXposed settings builds the same logical
+ * payload (bank / friend / reaction / ZCloud / join group / ZStyle / card) before asking
+ * Zalo's own Zinstant sender to send it through reflection. No overlay is added to Zalo.</p>
  *
  * <p><b>best-effort, no reliable anchor on this build</b>: when no sender is resolved the card
  * is simply not sent. Default OFF, fail-open, no SMALI and no new dependency.</p>
  */
 public class SuperCardHook extends BaseHook
 {
-    private static final String MASTER_KEY = "khoa_du_nhat";
     private static final String KEY = "enable_super_card";
-    private static final String BAR_TAG = "zaloxposed_super_card_bar";
 
     /** Card ids copied from SuperCardHelper's card catalogue. */
     private static final int BANK = 15919;
@@ -59,26 +51,56 @@ public class SuperCardHook extends BaseHook
     @Override
     public void hook() throws Throwable
     {
-        if (!enabled())
-        {
-            Logger.i("Super cards disabled");
-            return;
-        }
+        // The card sender is invoked from the ZaloXposed settings menu, so no
+        // overlay bar is attached to Zalo screens.
+        INSTANCE = this;
+        Logger.i("Super card sender available from settings");
+    }
+
+    /** Settings entry point: pick a card type and try to send it. */
+    public static void showDialog(Context context)
+    {
         try
         {
-            INSTANCE = this;
-            doHook(Activity.class.getDeclaredMethod("onPostCreate", Bundle.class), chain ->
+            if (!enabled())
             {
-                Object result = chain.proceed();
-                try
+                Toast.makeText(context, tr("Bật siêu thẻ trước", "Enable super cards first"),
+                    Toast.LENGTH_SHORT).show();
+                return;
+            }
+            int[] cards = new int[]{ BANK, FRIEND, REACTION, ZCLOUD, JOIN_GROUP, ZSTYLE, CARD };
+            String[] labels = new String[]
+            {
+                tr("Ngân hàng", "Bank"), tr("Bạn bè", "Friend"), tr("Cảm xúc", "Reaction"),
+                "ZCloud", tr("Vào nhóm", "Join group"), "ZStyle", tr("Thẻ", "Card")
+            };
+            LinearLayout box = new LinearLayout(context);
+            box.setOrientation(LinearLayout.VERTICAL);
+            int pad = Math.round(16 * context.getResources().getDisplayMetrics().density);
+            box.setPadding(pad, pad, pad, pad);
+            for (int i = 0; i < cards.length; i++)
+            {
+                final int id = cards[i];
+                android.widget.Button button = new android.widget.Button(context);
+                button.setAllCaps(false);
+                button.setText(labels[i]);
+                button.setOnClickListener(v ->
                 {
-                    if (chain.getThisObject() instanceof Activity)
-                        attach((Activity)chain.getThisObject());
-                }
-                catch (Throwable t) { Logger.e(t); }
-                return result;
-            });
-            Logger.i("Super card hook installed (best-effort)");
+                    boolean sent = sendCard(id);
+                    Toast.makeText(context,
+                        sent ? tr("Đã chuyển thẻ cho Zalo", "Card handed to Zalo")
+                             : tr("Bản Zalo này không có hàm gửi thẻ", "No card sender found on this build"),
+                        Toast.LENGTH_SHORT).show();
+                });
+                box.addView(button);
+            }
+            ScrollView scroll = new ScrollView(context);
+            scroll.addView(box);
+            new AlertDialog.Builder(context)
+                .setTitle(tr("Siêu thẻ Zinstant", "Zinstant cards"))
+                .setView(scroll)
+                .setNegativeButton(tr("Đóng", "Close"), null)
+                .show();
         }
         catch (Throwable t)
         {
@@ -100,58 +122,6 @@ public class SuperCardHook extends BaseHook
     }
 
     private static String tr(String vi, String en) { return Utils.IsEnglish() ? en : vi; }
-
-    private static void attach(Activity activity)
-    {
-        try
-        {
-            String name = activity.getClass().getSimpleName().toLowerCase(Locale.US);
-            if (!(name.contains("main") || name.contains("tab") || name.contains("chat")))
-                return;
-            View host = activity.findViewById(android.R.id.content);
-            if (!(host instanceof ViewGroup))
-                return;
-            ViewGroup root = (ViewGroup)host;
-            if (root.findViewWithTag(BAR_TAG) != null)
-                return;
-
-            LinearLayout row = new LinearLayout(activity);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            row.setTag(BAR_TAG);
-            int[][] cards = new int[][]
-            {
-                { BANK }, { FRIEND }, { REACTION }, { ZCLOUD }, { JOIN_GROUP }, { ZSTYLE }, { CARD }
-            };
-            String[] labels = new String[]
-            {
-                tr("Ngân hàng", "Bank"), tr("Bạn bè", "Friend"), tr("Cảm xúc", "Reaction"),
-                "ZCloud", tr("Vào nhóm", "Join group"), "ZStyle", tr("Thẻ", "Card")
-            };
-            for (int i = 0; i < cards.length; i++)
-            {
-                final int id = cards[i][0];
-                Button b = new Button(activity);
-                b.setText(labels[i]);
-                b.setTextSize(10f);
-                b.setOnClickListener(v ->
-                {
-                    try { sendCard(id); } catch (Throwable t) { Logger.e(t); }
-                });
-                row.addView(b);
-            }
-            HorizontalScrollView scroll = new HorizontalScrollView(activity);
-            scroll.addView(row);
-            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-                Gravity.TOP | Gravity.START);
-            lp.topMargin = 60;
-            root.addView(scroll, lp);
-        }
-        catch (Throwable t)
-        {
-            Logger.e(t);
-        }
-    }
 
     /** Builds a Zinstant-like payload and tries every plausible Zalo sender. */
     public static boolean sendCard(int id)

@@ -20,7 +20,6 @@ import io.github.electroheavenvn.zaloxposed.utilities.Logger;
  */
 public class VoiceDspHook extends BaseHook
 {
-    private static final String MASTER_KEY = "khoa_du_nhat";
     private static final String KEY = "enable_voice_dsp";
     private static final String PEER_JNI = "com.vng.zing.vn.zrtc.PeerJNI";
 

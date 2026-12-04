@@ -29,7 +29,6 @@ import io.github.electroheavenvn.zaloxposed.utilities.Logger;
  */
 public class GlassScreensHook extends BaseHook
 {
-    private static final String MASTER_KEY = "khoa_du_nhat";
     private static final String KEY_GLASS_SCREENS = "zx_glass_screens";
     private static final String TAG = "zx_glass_screen_done";
 
@@ -50,7 +49,7 @@ public class GlassScreensHook extends BaseHook
             {
                 try
                 {
-                    if (MASTER_KEY.equals(key) && !enabled())
+                    if (KEY_GLASS_SCREENS.equals(key) && !enabled())
                         restoreAll();
                 }
                 catch (Throwable t) { Logger.e(t); }

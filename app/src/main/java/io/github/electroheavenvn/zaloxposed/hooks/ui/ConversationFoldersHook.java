@@ -31,7 +31,6 @@ import io.github.electroheavenvn.zaloxposed.utilities.Utils;
  */
 public class ConversationFoldersHook extends BaseHook
 {
-    private static final String MASTER_KEY = "khoa_du_nhat";
     private static final String KEY_FOLDERS = "zx_folders_enabled";
     private static final String KEY_ACTIVE = "zx_folder_active";
     private static final String STRIP_TAG = "zx_folder_strip";
@@ -60,7 +59,7 @@ public class ConversationFoldersHook extends BaseHook
             {
                 try
                 {
-                    if ((MASTER_KEY.equals(key) || KEY_FOLDERS.equals(key)) && !enabled())
+                    if (KEY_FOLDERS.equals(key) && !enabled())
                         detachAll();
                 }
                 catch (Throwable t) { Logger.e(t); }

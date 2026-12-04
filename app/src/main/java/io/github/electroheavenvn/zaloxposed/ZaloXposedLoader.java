@@ -65,6 +65,7 @@ public class ZaloXposedLoader extends XposedModule
         hooks.add(new ZaloViewLauncherHook());
         hooks.add(new io.github.electroheavenvn.zaloxposed.hooks.permanent.AmoledThemeHook());
         hooks.add(new MicroGHook());
+        hooks.add(new MicroGSupportHook());
         hooks.add(new TestHook());
 
         hooks.add(new FixProviderHook());

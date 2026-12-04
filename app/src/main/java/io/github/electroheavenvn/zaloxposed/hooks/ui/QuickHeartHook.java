@@ -25,7 +25,6 @@ import io.github.electroheavenvn.zaloxposed.utilities.Logger;
  */
 public class QuickHeartHook extends BaseHook
 {
-    private static final String MASTER_KEY = "khoa_du_nhat";
     private static final String KEY_HIDE_QUICK_HEART = "zx_hide_quick_heart";
     private static final String KEEP_TAG = "zx_quick_heart_keep";
 
