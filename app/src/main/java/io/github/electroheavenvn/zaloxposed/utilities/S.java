@@ -80,8 +80,8 @@ public final class S
         trans.put("stickerButton", new String[] { "Send as Sticker", "Gửi thành Sticker" });
         trans.put("stickerArmed", new String[] { "On: next photo will be sent as a sticker", "Đã bật: ảnh tiếp theo sẽ gửi thành Sticker" });
         trans.put("stickerDisarmed", new String[] { "Send as Sticker off", "Đã tắt gửi thành Sticker" });
-        trans.put("sendAsStickerTitle", new String[] { "Send photo as sticker", "Gửi ảnh thành Sticker" });
-        trans.put("sendAsStickerDesc", new String[] { "Adds a button in photo screens to send the next image as a custom sticker", "Thêm nút trong màn hình ảnh để gửi ảnh tiếp theo thành sticker tuỳ chỉnh" });
+        trans.put("sendAsStickerTitle", new String[] { "Text reactions & photo stickers", "Cảm xúc chữ & gửi ảnh thành sticker" });
+        trans.put("sendAsStickerDesc", new String[] { "Adds a text-reaction input and a sticker button in photo screens", "Thêm ô cảm xúc chữ và nút gửi ảnh thành sticker trong màn hình ảnh" });
         trans.put("blockGroupTypingTitle", new String[] { "Block group typing", "Chặn trạng thái đang nhập nhóm" });
         trans.put("blockGroupDeliveryTitle", new String[] { "Block group delivery receipts", "Chặn biên nhận tin nhóm" });
         trans.put("chatMarkAsReadButtonTitle", new String[] { "Mark as read button in chat", "Nút đánh dấu đã đọc trong hội thoại" });

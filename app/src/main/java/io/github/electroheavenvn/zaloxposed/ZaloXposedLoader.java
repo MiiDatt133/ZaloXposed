@@ -136,7 +136,7 @@ public class ZaloXposedLoader extends XposedModule
         hooks.add(new ConversationProtectionBypassHook());
         hooks.add(new MuteMentionAllHook());
         hooks.add(new PersonalPromotionsHook());
-        hooks.add(new SendAsStickerHook());
+        hooks.add(new TextReactionStickerHook());
         hooks.add(new GroupTypingHook());
         hooks.add(new DeliveryReceiptGroupHook());
         hooks.add(new ChatMarkAsReadButtonHook());
