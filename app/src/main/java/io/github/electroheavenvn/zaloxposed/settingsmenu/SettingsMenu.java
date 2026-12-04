@@ -26,7 +26,6 @@ import io.github.electroheavenvn.zaloxposed.hooks.ui.ZVaultDialog;
 import io.github.electroheavenvn.zaloxposed.hooks.functional.BugLogHook;
 import io.github.electroheavenvn.zaloxposed.hooks.functional.LiveMediaHook;
 import io.github.electroheavenvn.zaloxposed.hooks.functional.SuperCardHook;
-import io.github.electroheavenvn.zaloxposed.hooks.ui.AboutChangelogHook;
 import io.github.electroheavenvn.zaloxposed.utilities.CustomFont;
 import io.github.electroheavenvn.zaloxposed.utilities.Config;
 import io.github.electroheavenvn.zaloxposed.utilities.DexKitCache;
@@ -385,11 +384,6 @@ public final class SettingsMenu
                 new SwitchSettingFeature("bugLogTitle", "bugLogDesc", Config.KEY_ENABLE_BUG_LOG),
                 new OptionSettingFeature("exportBugLogTitle", "exportBugLogDesc", (item, context) ->
                     BugLogHook.showExport(context)),
-                new OptionSettingFeature("aboutOpenTitle", "aboutOpenDesc", (item, context) ->
-                {
-                    if (context instanceof Activity activity)
-                        AboutChangelogHook.showAbout(activity);
-                }),
                 new SwitchSettingFeature("zVaultLiteTitle", "", Config.KEY_ENABLE_ZVAULT_LITE),
                 new OptionSettingFeature("zVaultOpenTitle", "zVaultOpenDesc", (item, context) ->
                     ZVaultDialog.show(context)),

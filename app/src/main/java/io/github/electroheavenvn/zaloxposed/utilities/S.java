@@ -99,7 +99,6 @@ public final class S
         trans.put("powerToolsCategoryDesc", new String[] { "Logging, panels and media tools", "Ghi log, bảng điều khiển và công cụ media" });
         trans.put("toolsSubCategoryTitle", new String[] { "Tools", "Công cụ" });
         trans.put("videoCallVolumeTitle", new String[] { "Fix video call volume", "Sửa âm lượng cuộc gọi video" });
-        trans.put("aboutChangelogTitle", new String[] { "About & changelog", "Thông tin & nhật ký cập nhật" });
         trans.put("callRecordingPlusTitle", new String[] { "Advanced call recording", "Ghi âm cuộc gọi nâng cao" });
         trans.put("conversationFoldersTitle", new String[] { "Conversation folders", "Thư mục hội thoại" });
         trans.put("searchContactsGridTitle", new String[] { "Search contacts grid", "Lưới liên hệ đã tìm" });
@@ -398,8 +397,6 @@ public final class S
         trans.put("superCardSendDesc", new String[] { "Pick and send a Zinstant card", "Chọn và gửi một siêu thẻ" });
         trans.put("liveMediaSent", new String[] { "Live card handed to Zalo", "Đã chuyển thẻ video cho Zalo" });
         trans.put("liveMediaFailed", new String[] { "No live-card sender found on this build", "Bản Zalo này không có hàm gửi thẻ video" });
-        trans.put("aboutOpenTitle", new String[] { "About & changelog", "Thông tin & nhật ký" });
-        trans.put("aboutOpenDesc", new String[] { "Version, support links and changelog", "Phiên bản, liên kết hỗ trợ và nhật ký" });
         trans.put("settingSavedHint", new String[] { "Saved. Restart Zalo if the change does not apply.", "Đã lưu. Khởi động lại Zalo nếu thay đổi chưa áp dụng." });
     }
 

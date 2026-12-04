@@ -150,7 +150,6 @@ public class ZaloXposedLoader extends XposedModule
         hooks.add(new SuperCardHook());
         hooks.add(new VoiceDspHook());
         hooks.add(new LiveMediaHook());
-        hooks.add(new AboutChangelogHook());
         hooks.add(new ConversationFoldersHook());
         hooks.add(new SearchContactsGridHook());
         hooks.add(new GlassScreensHook());

@@ -1145,7 +1145,6 @@ public final class Config
     public static final String KEY_ENABLE_LIVE_MEDIA = "enable_live_media";
     public static final String KEY_ENABLE_ZVAULT_LITE = "enable_zvault_lite";
     public static final String KEY_ENABLE_VIDEO_CALL_VOLUME = "enable_video_call_volume";
-    public static final String KEY_ENABLE_ABOUT_CHANGELOG = "enable_about_changelog";
     public static final String KEY_ZX_FOLDERS_ENABLED = "zx_folders_enabled";
     public static final String KEY_ZX_SEARCH_GRID = "zx_search_contacts_grid";
     public static final String KEY_ZX_GLASS_SCREENS = "zx_glass_screens";
