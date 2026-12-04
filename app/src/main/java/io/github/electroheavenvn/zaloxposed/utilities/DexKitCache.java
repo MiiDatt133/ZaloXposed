@@ -30,6 +30,26 @@ public final class DexKitCache
 
     private static JSONObject cache = new JSONObject();
     private static boolean needsUpdate = false;
+    private static volatile boolean saveScheduled = false;
+
+    /**
+     * Persist the cache shortly after it changes, so an ANR or process kill
+     * during hook installation does not throw away minutes of DexKit scanning.
+     */
+    private static void SaveSoon()
+    {
+        needsUpdate = true;
+        if (saveScheduled)
+            return;
+        saveScheduled = true;
+        new Thread(() ->
+        {
+            try { Thread.sleep(1500); } catch (InterruptedException ignored) { }
+            saveScheduled = false;
+            try { Save(); }
+            catch (Exception e) { Logger.e("SaveSoon failed: " + e); }
+        }, "zx-dexkit-cache-save").start();
+    }
 
     @SuppressWarnings("ResultOfMethodCallIgnored")
     public static void Load(ClassLoader classLoader, String appdataDir) throws Exception
@@ -63,14 +83,14 @@ public final class DexKitCache
             Logger.e("Corrupted DexKit cache, rebuilding: " + e);
             file.delete();
             cache = new JSONObject();
-            needsUpdate = true;
+            SaveSoon();
         }
         boolean isZaloUpdated = cache.optInt("version_code", -1) != appVersionCode;
         boolean isModuleUpdated = cache.optInt("module_version_code", -1) != BuildConfig.MODULE_VERSION_CODE;
         if (isZaloUpdated || isModuleUpdated)
         {
             cache = new JSONObject();
-            needsUpdate = true;
+            SaveSoon();
         }
         if (cache.optJSONObject("constructors") == null)
             cache.put("constructors", new JSONObject());
@@ -185,7 +205,7 @@ public final class DexKitCache
             JSONObject constructorsObj = cache.optJSONObject("constructors");
             assert constructorsObj != null;
             constructorsObj.put(key, jsonArray);
-            needsUpdate = true;
+            SaveSoon();
             return result;
         }
         catch (Exception e) { Logger.e(e); }
@@ -247,7 +267,7 @@ public final class DexKitCache
             JSONObject classesObj = cache.optJSONObject("classes");
             assert classesObj != null;
             classesObj.put(key, jsonArray);
-            needsUpdate = true;
+            SaveSoon();
             return result;
         }
         catch (Exception e) { Logger.e(e); }
@@ -312,7 +332,7 @@ public final class DexKitCache
             JSONObject fieldsObj = cache.optJSONObject("fields");
             assert fieldsObj != null;
             fieldsObj.put(key, jsonArray);
-            needsUpdate = true;
+            SaveSoon();
             return result;
         }
         catch (Exception e) { Logger.e(e); }
@@ -377,7 +397,7 @@ public final class DexKitCache
             JSONObject methodsObj = cache.optJSONObject("methods");
             assert methodsObj != null;
             methodsObj.put(key, jsonArray);
-            needsUpdate = true;
+            SaveSoon();
             return result;
         }
         catch (Exception e) { Logger.e(e); }
@@ -446,7 +466,7 @@ public final class DexKitCache
             JSONObject constructorsObj = cache.optJSONObject("constructors");
             assert constructorsObj != null;
             constructorsObj.put(key, jsonArray);
-            needsUpdate = true;
+            SaveSoon();
         }
         catch (Exception e) { Logger.e(e); }
     }
@@ -500,7 +520,7 @@ public final class DexKitCache
             JSONObject classesObj = cache.optJSONObject("classes");
             assert classesObj != null;
             classesObj.put(key, jsonArray);
-            needsUpdate = true;
+            SaveSoon();
         }
         catch (Exception e) { Logger.e(e); }
     }
@@ -556,7 +576,7 @@ public final class DexKitCache
             JSONObject fieldsObj = cache.optJSONObject("fields");
             assert fieldsObj != null;
             fieldsObj.put(key, jsonArray);
-            needsUpdate = true;
+            SaveSoon();
         }
         catch (Exception e) { Logger.e(e); }
     }
@@ -612,7 +632,7 @@ public final class DexKitCache
             JSONObject methodsObj = cache.optJSONObject("methods");
             assert methodsObj != null;
             methodsObj.put(key, jsonArray);
-            needsUpdate = true;
+            SaveSoon();
         }
         catch (Exception e) { Logger.e(e); }
     }
