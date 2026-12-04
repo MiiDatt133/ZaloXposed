@@ -556,7 +556,6 @@ public final class Utils
                 ((Activity)context).finish();
         }
         catch (Exception e) { Logger.e(e); }
-        new Handler(Looper.getMainLooper()).postDelayed(() -> Runtime.getRuntime().exit(0), 0);
     }
 
     public static final class DialogInterfaceOnClickListener implements DialogInterface.OnClickListener

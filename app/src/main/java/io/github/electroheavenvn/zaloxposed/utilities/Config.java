@@ -219,7 +219,7 @@ public final class Config
     }
 
     public static final String KEY_ENABLE_BACKGROUND = "enable_bg";
-    public static boolean getEnableBackground() { return (boolean)get(KEY_ENABLE_BACKGROUND, true); }
+    public static boolean getEnableBackground() { return (boolean)get(KEY_ENABLE_BACKGROUND, false); }
     public static void setEnableBackground(boolean value) { set(KEY_ENABLE_BACKGROUND, value); }
 
     public static final String KEY_ENABLE_CUSTOM_RINGTONE = "enable_custom_ringtone";
